@@ -340,6 +340,7 @@
           }, 100); // Short delay to ensure DOM is ready
       });
   </script>
+  <meta name="comphy-docs-sanitiser" content="1">
 </head>
 <body id="top">
 <script>
@@ -435,170 +436,165 @@ window.baseDomain = "https://comphy-lab.org/bretherton-drops-bubbles";
                     </a>
                 </div>
                 
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env python3</span></span></code></pre></div></div>
-                <p>Extract film thickness and drop/bubble speed from
-                bretherton.c case logs.</p>
-                <p>For each case directory the script reads
-                <code>c&lt;CaseNo&gt;-log</code> (columns:
-                <code>i dt t ke dVol/Vol0 xTipF xTipR bFilm</code>),
-                fits the front-tip velocity over a trailing time window
-                and averages the film thickness over the same window. In
-                code units (sigma = mu_c = R = 1) the tip velocity
-                <em>is</em> the capillary number <code>Ca_b</code> of
-                the moving drop/bubble, so the measured
-                <code>b/Rtube</code> can be compared directly with</p>
-                <ul>
-                <li>Bretherton (1961): b/Rtube = 1.34 Ca_b^(2/3)</li>
-                <li>Aussillous &amp; Quere (2000): b/Rtube = 1.34
-                Ca_b^(2/3) / (1 + 3.35 Ca_b^(2/3))</li>
-                </ul>
-                <p>The script writes one CSV row per case and prints a
-                human-readable summary. It performs no plotting.</p>
-                <p>Usage: python3 postProcess/bretherton_film.py
-                simulationCases/1000 [more dirs…] python3
-                postProcess/bretherton_film.py –window 0.25 –out
-                film.csv dirs…</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> argparse</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> csv</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> read_log(case_dir: Path):</span></code></pre></div></div>
-                <p>Return (header_params, rows) from the case log.</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>    logs <span class="op">=</span> <span class="bu">sorted</span>(case_dir.glob(<span class="st">&quot;c*-log&quot;</span>))</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> logs:</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">FileNotFoundError</span>(<span class="ss">f&quot;no c&lt;CaseNo&gt;-log in </span><span class="sc">{</span>case_dir<span class="sc">}</span><span class="ss">&quot;</span>)</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    log <span class="op">=</span> logs[<span class="dv">0</span>]</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    params <span class="op">=</span> {}</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> []</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> log.<span class="bu">open</span>() <span class="im">as</span> fh:</span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> line <span class="kw">in</span> fh:</span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>            line <span class="op">=</span> line.strip()</span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="kw">not</span> line:</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>                <span class="cf">continue</span></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> line.startswith(<span class="st">&quot;#&quot;</span>):</span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>                <span class="cf">for</span> key, value <span class="kw">in</span> re.findall(<span class="vs">r&quot;</span><span class="kw">(</span><span class="dv">\w</span><span class="op">+</span><span class="kw">)</span><span class="dv">\s</span><span class="op">+</span><span class="kw">(</span><span class="pp">[-+0-9.eE]</span><span class="op">+</span><span class="kw">)</span><span class="vs">&quot;</span>, line):</span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>                    params[key] <span class="op">=</span> <span class="bu">float</span>(value)</span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>                <span class="cf">continue</span></span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>            parts <span class="op">=</span> line.split()</span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="bu">len</span>(parts) <span class="op">&gt;=</span> <span class="dv">8</span>:</span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>                <span class="cf">try</span>:</span>
-<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>                    rows.append([<span class="bu">float</span>(v) <span class="cf">for</span> v <span class="kw">in</span> parts[:<span class="dv">8</span>]])</span>
-<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>                <span class="cf">except</span> <span class="pp">ValueError</span>:</span>
-<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">continue</span></span>
-<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> rows:</span>
-<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="ss">f&quot;no data rows in </span><span class="sc">{</span>log<span class="sc">}</span><span class="ss">&quot;</span>)</span>
-<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> params, rows</span>
-<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> linear_fit(xs, ys):</span></code></pre></div></div>
-                <p>Least-squares slope and intercept.</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(xs)</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    mx <span class="op">=</span> <span class="bu">sum</span>(xs) <span class="op">/</span> n</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    my <span class="op">=</span> <span class="bu">sum</span>(ys) <span class="op">/</span> n</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    sxx <span class="op">=</span> <span class="bu">sum</span>((x <span class="op">-</span> mx) <span class="op">**</span> <span class="dv">2</span> <span class="cf">for</span> x <span class="kw">in</span> xs)</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> sxx <span class="op">==</span> <span class="fl">0.0</span>:</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="fl">0.0</span>, my</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    slope <span class="op">=</span> <span class="bu">sum</span>((x <span class="op">-</span> mx) <span class="op">*</span> (y <span class="op">-</span> my) <span class="cf">for</span> x, y <span class="kw">in</span> <span class="bu">zip</span>(xs, ys)) <span class="op">/</span> sxx</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> slope, my <span class="op">-</span> slope <span class="op">*</span> mx</span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> analyse_case(case_dir: Path, window: <span class="bu">float</span>):</span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    params, rows <span class="op">=</span> read_log(case_dir)</span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="st">&quot;Rtube&quot;</span> <span class="kw">not</span> <span class="kw">in</span> params:</span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;no Rtube in the log header; cannot normalise the film&quot;</span>)</span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    rtube <span class="op">=</span> params[<span class="st">&quot;Rtube&quot;</span>]</span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    ca_imposed <span class="op">=</span> params.get(<span class="st">&quot;Ca&quot;</span>, <span class="bu">float</span>(<span class="st">&quot;nan&quot;</span>))</span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    t_all <span class="op">=</span> [r[<span class="dv">2</span>] <span class="cf">for</span> r <span class="kw">in</span> rows]</span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    t_end <span class="op">=</span> t_all[<span class="op">-</span><span class="dv">1</span>]</span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    t_start <span class="op">=</span> t_end <span class="op">*</span> (<span class="fl">1.0</span> <span class="op">-</span> window)</span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    tail <span class="op">=</span> [r <span class="cf">for</span> r <span class="kw">in</span> rows <span class="cf">if</span> r[<span class="dv">2</span>] <span class="op">&gt;=</span> t_start]</span>
-<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">len</span>(tail) <span class="op">&lt;</span> <span class="dv">5</span>:</span>
-<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>        tail <span class="op">=</span> rows[<span class="op">-</span><span class="bu">max</span>(<span class="dv">5</span>, <span class="bu">len</span>(rows) <span class="op">//</span> <span class="dv">4</span>):]</span>
-<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    ts <span class="op">=</span> [r[<span class="dv">2</span>] <span class="cf">for</span> r <span class="kw">in</span> tail]</span>
-<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    xtips <span class="op">=</span> [r[<span class="dv">5</span>] <span class="cf">for</span> r <span class="kw">in</span> tail]</span>
-<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>    bfilms <span class="op">=</span> [r[<span class="dv">7</span>] <span class="cf">for</span> r <span class="kw">in</span> tail]</span>
-<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>    ca_b, _ <span class="op">=</span> linear_fit(ts, xtips)  <span class="co"># tip velocity = Ca_b in code units</span></span>
-<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>    b_mean <span class="op">=</span> <span class="bu">sum</span>(bfilms) <span class="op">/</span> <span class="bu">len</span>(bfilms)</span>
-<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>    b_over_r <span class="op">=</span> b_mean <span class="op">/</span> rtube</span>
-<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>    bret <span class="op">=</span> <span class="fl">1.34</span> <span class="op">*</span> ca_b <span class="op">**</span> (<span class="fl">2.0</span> <span class="op">/</span> <span class="fl">3.0</span>) <span class="cf">if</span> ca_b <span class="op">&gt;</span> <span class="dv">0</span> <span class="cf">else</span> <span class="bu">float</span>(<span class="st">&quot;nan&quot;</span>)</span>
-<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>    aq <span class="op">=</span> bret <span class="op">/</span> (<span class="fl">1.0</span> <span class="op">+</span> <span class="fl">2.5</span> <span class="op">*</span> bret) <span class="cf">if</span> ca_b <span class="op">&gt;</span> <span class="dv">0</span> <span class="cf">else</span> <span class="bu">float</span>(<span class="st">&quot;nan&quot;</span>)</span>
-<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {</span>
-<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;case&quot;</span>: case_dir.name,</span>
-<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Ca_imposed&quot;</span>: ca_imposed,</span>
-<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Ca_b&quot;</span>: ca_b,</span>
-<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Rtube&quot;</span>: rtube,</span>
-<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;b&quot;</span>: b_mean,</span>
-<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;b_over_Rtube&quot;</span>: b_over_r,</span>
-<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;bretherton&quot;</span>: bret,</span>
-<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;aussillous_quere&quot;</span>: aq,</span>
-<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;dev_bretherton&quot;</span>: (b_over_r <span class="op">-</span> bret) <span class="op">/</span> bret <span class="cf">if</span> bret <span class="kw">and</span> bret <span class="op">&gt;</span> <span class="dv">0</span> <span class="cf">else</span> <span class="bu">float</span>(<span class="st">&quot;nan&quot;</span>),</span>
-<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;dev_aq&quot;</span>: (b_over_r <span class="op">-</span> aq) <span class="op">/</span> aq <span class="cf">if</span> aq <span class="kw">and</span> aq <span class="op">&gt;</span> <span class="dv">0</span> <span class="cf">else</span> <span class="bu">float</span>(<span class="st">&quot;nan&quot;</span>),</span>
-<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;t_window&quot;</span>: <span class="ss">f&quot;</span><span class="sc">{</span>t_start<span class="sc">:.3g}</span><span class="ss">..</span><span class="sc">{</span>t_end<span class="sc">:.3g}</span><span class="ss">&quot;</span>,</span>
-<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;n_samples&quot;</span>: <span class="bu">len</span>(tail),</span>
-<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main(argv<span class="op">=</span><span class="va">None</span>):</span>
-<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a>    parser <span class="op">=</span> argparse.ArgumentParser(description<span class="op">=</span>__doc__.splitlines()[<span class="dv">0</span>])</span>
-<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a>    parser.add_argument(<span class="st">&quot;case_dirs&quot;</span>, nargs<span class="op">=</span><span class="st">&quot;+&quot;</span>, <span class="bu">type</span><span class="op">=</span>Path,</span>
-<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a>                        <span class="bu">help</span><span class="op">=</span><span class="st">&quot;case directories, e.g. simulationCases/1000&quot;</span>)</span>
-<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a>    parser.add_argument(<span class="st">&quot;--window&quot;</span>, <span class="bu">type</span><span class="op">=</span><span class="bu">float</span>, default<span class="op">=</span><span class="fl">0.25</span>,</span>
-<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a>                        <span class="bu">help</span><span class="op">=</span><span class="st">&quot;trailing time-window fraction for the fit &quot;</span></span>
-<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a>                             <span class="st">&quot;(default: 0.25)&quot;</span>)</span>
-<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a>    parser.add_argument(<span class="st">&quot;--out&quot;</span>, <span class="bu">type</span><span class="op">=</span>Path, default<span class="op">=</span><span class="va">None</span>,</span>
-<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a>                        <span class="bu">help</span><span class="op">=</span><span class="st">&quot;optional CSV output path&quot;</span>)</span>
-<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a>    args <span class="op">=</span> parser.parse_args(argv)</span>
-<span id="cb4-62"><a href="#cb4-62" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> <span class="fl">0.0</span> <span class="op">&lt;</span> args.window <span class="op">&lt;</span> <span class="fl">1.0</span>:</span>
-<span id="cb4-64"><a href="#cb4-64" aria-hidden="true" tabindex="-1"></a>        parser.error(<span class="st">&quot;--window must be in (0, 1)&quot;</span>)</span>
-<span id="cb4-65"><a href="#cb4-65" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-66"><a href="#cb4-66" aria-hidden="true" tabindex="-1"></a>    results <span class="op">=</span> []</span>
-<span id="cb4-67"><a href="#cb4-67" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> case_dir <span class="kw">in</span> args.case_dirs:</span>
-<span id="cb4-68"><a href="#cb4-68" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
-<span id="cb4-69"><a href="#cb4-69" aria-hidden="true" tabindex="-1"></a>            results.append(analyse_case(case_dir, args.window))</span>
-<span id="cb4-70"><a href="#cb4-70" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> (<span class="pp">FileNotFoundError</span>, <span class="pp">ValueError</span>) <span class="im">as</span> exc:</span>
-<span id="cb4-71"><a href="#cb4-71" aria-hidden="true" tabindex="-1"></a>            <span class="bu">print</span>(<span class="ss">f&quot;SKIP </span><span class="sc">{</span>case_dir<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>exc<span class="sc">}</span><span class="ss">&quot;</span>, <span class="bu">file</span><span class="op">=</span>sys.stderr)</span>
-<span id="cb4-72"><a href="#cb4-72" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-73"><a href="#cb4-73" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> results:</span>
-<span id="cb4-74"><a href="#cb4-74" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">&quot;No cases analysed.&quot;</span>, <span class="bu">file</span><span class="op">=</span>sys.stderr)</span>
-<span id="cb4-75"><a href="#cb4-75" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span></span>
-<span id="cb4-76"><a href="#cb4-76" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-77"><a href="#cb4-77" aria-hidden="true" tabindex="-1"></a>    fields <span class="op">=</span> <span class="bu">list</span>(results[<span class="dv">0</span>].keys())</span>
-<span id="cb4-78"><a href="#cb4-78" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> args.out:</span>
-<span id="cb4-79"><a href="#cb4-79" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
-<span id="cb4-80"><a href="#cb4-80" aria-hidden="true" tabindex="-1"></a>            <span class="cf">with</span> args.out.<span class="bu">open</span>(<span class="st">&quot;w&quot;</span>, newline<span class="op">=</span><span class="st">&quot;&quot;</span>) <span class="im">as</span> fh:</span>
-<span id="cb4-81"><a href="#cb4-81" aria-hidden="true" tabindex="-1"></a>                writer <span class="op">=</span> csv.DictWriter(fh, fieldnames<span class="op">=</span>fields)</span>
-<span id="cb4-82"><a href="#cb4-82" aria-hidden="true" tabindex="-1"></a>                writer.writeheader()</span>
-<span id="cb4-83"><a href="#cb4-83" aria-hidden="true" tabindex="-1"></a>                writer.writerows(results)</span>
-<span id="cb4-84"><a href="#cb4-84" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> <span class="pp">OSError</span> <span class="im">as</span> exc:</span>
-<span id="cb4-85"><a href="#cb4-85" aria-hidden="true" tabindex="-1"></a>            <span class="bu">print</span>(<span class="ss">f&quot;ERROR: cannot write </span><span class="sc">{</span>args<span class="sc">.</span>out<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>exc<span class="sc">}</span><span class="ss">&quot;</span>, <span class="bu">file</span><span class="op">=</span>sys.stderr)</span>
-<span id="cb4-86"><a href="#cb4-86" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="dv">1</span></span>
-<span id="cb4-87"><a href="#cb4-87" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;Wrote </span><span class="sc">{</span>args<span class="sc">.</span>out<span class="sc">}</span><span class="ss">&quot;</span>)</span>
-<span id="cb4-88"><a href="#cb4-88" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-89"><a href="#cb4-89" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> r <span class="kw">in</span> results:</span>
-<span id="cb4-90"><a href="#cb4-90" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;</span><span class="sc">{</span>r[<span class="st">&#39;case&#39;</span>]<span class="sc">}</span><span class="ss">: Ca_b = </span><span class="sc">{</span>r[<span class="st">&#39;Ca_b&#39;</span>]<span class="sc">:.4g}</span><span class="ss">, &quot;</span></span>
-<span id="cb4-91"><a href="#cb4-91" aria-hidden="true" tabindex="-1"></a>              <span class="ss">f&quot;b/Rtube = </span><span class="sc">{</span>r[<span class="st">&#39;b_over_Rtube&#39;</span>]<span class="sc">:.4g}</span><span class="ss"> &quot;</span></span>
-<span id="cb4-92"><a href="#cb4-92" aria-hidden="true" tabindex="-1"></a>              <span class="ss">f&quot;(Bretherton </span><span class="sc">{</span>r[<span class="st">&#39;bretherton&#39;</span>]<span class="sc">:.4g}</span><span class="ss">, &quot;</span></span>
-<span id="cb4-93"><a href="#cb4-93" aria-hidden="true" tabindex="-1"></a>              <span class="ss">f&quot;AQ </span><span class="sc">{</span>r[<span class="st">&#39;aussillous_quere&#39;</span>]<span class="sc">:.4g}</span><span class="ss">; &quot;</span></span>
-<span id="cb4-94"><a href="#cb4-94" aria-hidden="true" tabindex="-1"></a>              <span class="ss">f&quot;dev </span><span class="sc">{</span><span class="dv">100</span> <span class="op">*</span> r[<span class="st">&#39;dev_bretherton&#39;</span>]<span class="sc">:+.1f}</span><span class="ss">% / &quot;</span></span>
-<span id="cb4-95"><a href="#cb4-95" aria-hidden="true" tabindex="-1"></a>              <span class="ss">f&quot;</span><span class="sc">{</span><span class="dv">100</span> <span class="op">*</span> r[<span class="st">&#39;dev_aq&#39;</span>]<span class="sc">:+.1f}</span><span class="ss">%)&quot;</span>)</span>
-<span id="cb4-96"><a href="#cb4-96" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span></span>
-<span id="cb4-97"><a href="#cb4-97" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-98"><a href="#cb4-98" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-99"><a href="#cb4-99" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">&quot;__main__&quot;</span>:</span>
-<span id="cb4-100"><a href="#cb4-100" aria-hidden="true" tabindex="-1"></a>    sys.exit(main())</span></code></pre></div></div>
+                <div class="code-block-container"><div class="code-block-container"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">#!/usr/bin/env python3</span></span></code></pre></div></div>
+<p>Extract film thickness and drop/bubble speed from bretherton.c case
+logs.</p>
+<p>For each case directory the script reads
+<code>c&lt;CaseNo&gt;-log</code> (columns:
+<code>i dt t ke dVol/Vol0 xTipF xTipR bFilm</code>), fits the front-tip
+velocity over a trailing time window and averages the film thickness
+over the same window. In code units (sigma = mu_c = R = 1) the tip
+velocity <em>is</em> the capillary number <code>Ca_b</code> of the
+moving drop/bubble, so the measured <code>b/Rtube</code> can be compared
+directly with</p>
+<ul>
+<li>Bretherton (1961): b/Rtube = 1.34 Ca_b^(2/3)</li>
+<li>Aussillous &amp; Quere (2000): b/Rtube = 1.34 Ca_b^(2/3) / (1 + 3.35
+Ca_b^(2/3))</li>
+</ul>
+<p>The script writes one CSV row per case and prints a human-readable
+summary. It performs no plotting.</p>
+<p>Usage: python3 postProcess/bretherton_film.py simulationCases/1000
+[more dirs…] python3 postProcess/bretherton_film.py –window 0.25 –out
+film.csv dirs…</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="im">import</span> argparse</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="im">import</span> csv</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="im">import</span> re</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="im">import</span> sys</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> read_log(case_dir: Path):</span></code></pre></div></div>
+<p>Return (header_params, rows) from the case log.</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    logs <span class="op">=</span> <span class="bu">sorted</span>(case_dir.glob(<span class="st">"c*-log"</span>))</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> <span class="kw">not</span> logs:</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">raise</span> <span class="pp">FileNotFoundError</span>(<span class="ss">f"no c&lt;CaseNo&gt;-log in </span><span class="sc">{</span>case_dir<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    log <span class="op">=</span> logs[<span class="dv">0</span>]</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    params <span class="op">=</span> {}</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    rows <span class="op">=</span> []</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">with</span> log.<span class="bu">open</span>() <span class="im">as</span> fh:</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">for</span> line <span class="kw">in</span> fh:</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            line <span class="op">=</span> line.strip()</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            <span class="cf">if</span> <span class="kw">not</span> line:</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                <span class="cf">continue</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            <span class="cf">if</span> line.startswith(<span class="st">"#"</span>):</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                <span class="cf">for</span> key, value <span class="kw">in</span> re.findall(<span class="vs">r"</span><span class="kw">(</span><span class="dv">\w</span><span class="op">+</span><span class="kw">)</span><span class="dv">\s</span><span class="op">+</span><span class="kw">(</span><span class="pp">[-+0-9.eE]</span><span class="op">+</span><span class="kw">)</span><span class="vs">"</span>, line):</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                    params[key] <span class="op">=</span> <span class="bu">float</span>(value)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                <span class="cf">continue</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            parts <span class="op">=</span> line.split()</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            <span class="cf">if</span> <span class="bu">len</span>(parts) <span class="op">&gt;=</span> <span class="dv">8</span>:</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                <span class="cf">try</span>:</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                    rows.append([<span class="bu">float</span>(v) <span class="cf">for</span> v <span class="kw">in</span> parts[:<span class="dv">8</span>]])</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                <span class="cf">except</span> <span class="pp">ValueError</span>:</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                    <span class="cf">continue</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> <span class="kw">not</span> rows:</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="ss">f"no data rows in </span><span class="sc">{</span>log<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> params, rows</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> linear_fit(xs, ys):</span></code></pre></div></div>
+<p>Least-squares slope and intercept.</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    n <span class="op">=</span> <span class="bu">len</span>(xs)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    mx <span class="op">=</span> <span class="bu">sum</span>(xs) <span class="op">/</span> n</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    my <span class="op">=</span> <span class="bu">sum</span>(ys) <span class="op">/</span> n</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    sxx <span class="op">=</span> <span class="bu">sum</span>((x <span class="op">-</span> mx) <span class="op">**</span> <span class="dv">2</span> <span class="cf">for</span> x <span class="kw">in</span> xs)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> sxx <span class="op">==</span> <span class="fl">0.0</span>:</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">return</span> <span class="fl">0.0</span>, my</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    slope <span class="op">=</span> <span class="bu">sum</span>((x <span class="op">-</span> mx) <span class="op">*</span> (y <span class="op">-</span> my) <span class="cf">for</span> x, y <span class="kw">in</span> <span class="bu">zip</span>(xs, ys)) <span class="op">/</span> sxx</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> slope, my <span class="op">-</span> slope <span class="op">*</span> mx</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> analyse_case(case_dir: Path, window: <span class="bu">float</span>):</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    params, rows <span class="op">=</span> read_log(case_dir)</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> <span class="st">"Rtube"</span> <span class="kw">not</span> <span class="kw">in</span> params:</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">"no Rtube in the log header; cannot normalise the film"</span>)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    rtube <span class="op">=</span> params[<span class="st">"Rtube"</span>]</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    ca_imposed <span class="op">=</span> params.get(<span class="st">"Ca"</span>, <span class="bu">float</span>(<span class="st">"nan"</span>))</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    t_all <span class="op">=</span> [r[<span class="dv">2</span>] <span class="cf">for</span> r <span class="kw">in</span> rows]</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    t_end <span class="op">=</span> t_all[<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    t_start <span class="op">=</span> t_end <span class="op">*</span> (<span class="fl">1.0</span> <span class="op">-</span> window)</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    tail <span class="op">=</span> [r <span class="cf">for</span> r <span class="kw">in</span> rows <span class="cf">if</span> r[<span class="dv">2</span>] <span class="op">&gt;=</span> t_start]</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> <span class="bu">len</span>(tail) <span class="op">&lt;</span> <span class="dv">5</span>:</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        tail <span class="op">=</span> rows[<span class="op">-</span><span class="bu">max</span>(<span class="dv">5</span>, <span class="bu">len</span>(rows) <span class="op">//</span> <span class="dv">4</span>):]</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    ts <span class="op">=</span> [r[<span class="dv">2</span>] <span class="cf">for</span> r <span class="kw">in</span> tail]</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    xtips <span class="op">=</span> [r[<span class="dv">5</span>] <span class="cf">for</span> r <span class="kw">in</span> tail]</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    bfilms <span class="op">=</span> [r[<span class="dv">7</span>] <span class="cf">for</span> r <span class="kw">in</span> tail]</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    ca_b, _ <span class="op">=</span> linear_fit(ts, xtips)  <span class="co"># tip velocity = Ca_b in code units</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    b_mean <span class="op">=</span> <span class="bu">sum</span>(bfilms) <span class="op">/</span> <span class="bu">len</span>(bfilms)</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    b_over_r <span class="op">=</span> b_mean <span class="op">/</span> rtube</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    bret <span class="op">=</span> <span class="fl">1.34</span> <span class="op">*</span> ca_b <span class="op">**</span> (<span class="fl">2.0</span> <span class="op">/</span> <span class="fl">3.0</span>) <span class="cf">if</span> ca_b <span class="op">&gt;</span> <span class="dv">0</span> <span class="cf">else</span> <span class="bu">float</span>(<span class="st">"nan"</span>)</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    aq <span class="op">=</span> bret <span class="op">/</span> (<span class="fl">1.0</span> <span class="op">+</span> <span class="fl">2.5</span> <span class="op">*</span> bret) <span class="cf">if</span> ca_b <span class="op">&gt;</span> <span class="dv">0</span> <span class="cf">else</span> <span class="bu">float</span>(<span class="st">"nan"</span>)</span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> {</span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="st">"case"</span>: case_dir.name,</span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="st">"Ca_imposed"</span>: ca_imposed,</span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="st">"Ca_b"</span>: ca_b,</span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="st">"Rtube"</span>: rtube,</span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="st">"b"</span>: b_mean,</span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="st">"b_over_Rtube"</span>: b_over_r,</span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="st">"bretherton"</span>: bret,</span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="st">"aussillous_quere"</span>: aq,</span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="st">"dev_bretherton"</span>: (b_over_r <span class="op">-</span> bret) <span class="op">/</span> bret <span class="cf">if</span> bret <span class="kw">and</span> bret <span class="op">&gt;</span> <span class="dv">0</span> <span class="cf">else</span> <span class="bu">float</span>(<span class="st">"nan"</span>),</span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="st">"dev_aq"</span>: (b_over_r <span class="op">-</span> aq) <span class="op">/</span> aq <span class="cf">if</span> aq <span class="kw">and</span> aq <span class="op">&gt;</span> <span class="dv">0</span> <span class="cf">else</span> <span class="bu">float</span>(<span class="st">"nan"</span>),</span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="st">"t_window"</span>: <span class="ss">f"</span><span class="sc">{</span>t_start<span class="sc">:.3g}</span><span class="ss">..</span><span class="sc">{</span>t_end<span class="sc">:.3g}</span><span class="ss">"</span>,</span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="st">"n_samples"</span>: <span class="bu">len</span>(tail),</span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    }</span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> main(argv<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    parser <span class="op">=</span> argparse.ArgumentParser(description<span class="op">=</span>__doc__.splitlines()[<span class="dv">0</span>])</span>
+<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    parser.add_argument(<span class="st">"case_dirs"</span>, nargs<span class="op">=</span><span class="st">"+"</span>, <span class="bu">type</span><span class="op">=</span>Path,</span>
+<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                        <span class="bu">help</span><span class="op">=</span><span class="st">"case directories, e.g. simulationCases/1000"</span>)</span>
+<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    parser.add_argument(<span class="st">"--window"</span>, <span class="bu">type</span><span class="op">=</span><span class="bu">float</span>, default<span class="op">=</span><span class="fl">0.25</span>,</span>
+<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                        <span class="bu">help</span><span class="op">=</span><span class="st">"trailing time-window fraction for the fit "</span></span>
+<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                             <span class="st">"(default: 0.25)"</span>)</span>
+<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    parser.add_argument(<span class="st">"--out"</span>, <span class="bu">type</span><span class="op">=</span>Path, default<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                        <span class="bu">help</span><span class="op">=</span><span class="st">"optional CSV output path"</span>)</span>
+<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    args <span class="op">=</span> parser.parse_args(argv)</span>
+<span id="cb4-62"><a href="#cb4-62" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> <span class="kw">not</span> <span class="fl">0.0</span> <span class="op">&lt;</span> args.window <span class="op">&lt;</span> <span class="fl">1.0</span>:</span>
+<span id="cb4-64"><a href="#cb4-64" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        parser.error(<span class="st">"--window must be in (0, 1)"</span>)</span>
+<span id="cb4-65"><a href="#cb4-65" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-66"><a href="#cb4-66" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    results <span class="op">=</span> []</span>
+<span id="cb4-67"><a href="#cb4-67" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">for</span> case_dir <span class="kw">in</span> args.case_dirs:</span>
+<span id="cb4-68"><a href="#cb4-68" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">try</span>:</span>
+<span id="cb4-69"><a href="#cb4-69" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            results.append(analyse_case(case_dir, args.window))</span>
+<span id="cb4-70"><a href="#cb4-70" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">except</span> (<span class="pp">FileNotFoundError</span>, <span class="pp">ValueError</span>) <span class="im">as</span> exc:</span>
+<span id="cb4-71"><a href="#cb4-71" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            <span class="bu">print</span>(<span class="ss">f"SKIP </span><span class="sc">{</span>case_dir<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>exc<span class="sc">}</span><span class="ss">"</span>, <span class="bu">file</span><span class="op">=</span>sys.stderr)</span>
+<span id="cb4-72"><a href="#cb4-72" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-73"><a href="#cb4-73" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> <span class="kw">not</span> results:</span>
+<span id="cb4-74"><a href="#cb4-74" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="bu">print</span>(<span class="st">"No cases analysed."</span>, <span class="bu">file</span><span class="op">=</span>sys.stderr)</span>
+<span id="cb4-75"><a href="#cb4-75" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">return</span> <span class="dv">1</span></span>
+<span id="cb4-76"><a href="#cb4-76" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-77"><a href="#cb4-77" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    fields <span class="op">=</span> <span class="bu">list</span>(results[<span class="dv">0</span>].keys())</span>
+<span id="cb4-78"><a href="#cb4-78" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> args.out:</span>
+<span id="cb4-79"><a href="#cb4-79" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">try</span>:</span>
+<span id="cb4-80"><a href="#cb4-80" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            <span class="cf">with</span> args.out.<span class="bu">open</span>(<span class="st">"w"</span>, newline<span class="op">=</span><span class="st">""</span>) <span class="im">as</span> fh:</span>
+<span id="cb4-81"><a href="#cb4-81" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                writer <span class="op">=</span> csv.DictWriter(fh, fieldnames<span class="op">=</span>fields)</span>
+<span id="cb4-82"><a href="#cb4-82" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                writer.writeheader()</span>
+<span id="cb4-83"><a href="#cb4-83" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                writer.writerows(results)</span>
+<span id="cb4-84"><a href="#cb4-84" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">except</span> <span class="pp">OSError</span> <span class="im">as</span> exc:</span>
+<span id="cb4-85"><a href="#cb4-85" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            <span class="bu">print</span>(<span class="ss">f"ERROR: cannot write </span><span class="sc">{</span>args<span class="sc">.</span>out<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>exc<span class="sc">}</span><span class="ss">"</span>, <span class="bu">file</span><span class="op">=</span>sys.stderr)</span>
+<span id="cb4-86"><a href="#cb4-86" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            <span class="cf">return</span> <span class="dv">1</span></span>
+<span id="cb4-87"><a href="#cb4-87" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="bu">print</span>(<span class="ss">f"Wrote </span><span class="sc">{</span>args<span class="sc">.</span>out<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb4-88"><a href="#cb4-88" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-89"><a href="#cb4-89" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">for</span> r <span class="kw">in</span> results:</span>
+<span id="cb4-90"><a href="#cb4-90" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>r[<span class="st">'case'</span>]<span class="sc">}</span><span class="ss">: Ca_b = </span><span class="sc">{</span>r[<span class="st">'Ca_b'</span>]<span class="sc">:.4g}</span><span class="ss">, "</span></span>
+<span id="cb4-91"><a href="#cb4-91" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>              <span class="ss">f"b/Rtube = </span><span class="sc">{</span>r[<span class="st">'b_over_Rtube'</span>]<span class="sc">:.4g}</span><span class="ss"> "</span></span>
+<span id="cb4-92"><a href="#cb4-92" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>              <span class="ss">f"(Bretherton </span><span class="sc">{</span>r[<span class="st">'bretherton'</span>]<span class="sc">:.4g}</span><span class="ss">, "</span></span>
+<span id="cb4-93"><a href="#cb4-93" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>              <span class="ss">f"AQ </span><span class="sc">{</span>r[<span class="st">'aussillous_quere'</span>]<span class="sc">:.4g}</span><span class="ss">; "</span></span>
+<span id="cb4-94"><a href="#cb4-94" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>              <span class="ss">f"dev </span><span class="sc">{</span><span class="dv">100</span> <span class="op">*</span> r[<span class="st">'dev_bretherton'</span>]<span class="sc">:+.1f}</span><span class="ss">% / "</span></span>
+<span id="cb4-95"><a href="#cb4-95" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>              <span class="ss">f"</span><span class="sc">{</span><span class="dv">100</span> <span class="op">*</span> r[<span class="st">'dev_aq'</span>]<span class="sc">:+.1f}</span><span class="ss">%)"</span>)</span>
+<span id="cb4-96"><a href="#cb4-96" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> <span class="dv">0</span></span>
+<span id="cb4-97"><a href="#cb4-97" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-98"><a href="#cb4-98" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-99"><a href="#cb4-99" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
+<span id="cb4-100"><a href="#cb4-100" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    sys.exit(main())</span></code></pre></div></div>
+
             </div>
         </main>
 

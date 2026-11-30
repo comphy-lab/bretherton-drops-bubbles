@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <!-- 
+    IMPORTANT: DO NOT place empty anchor tags <a></a> in this template!
+    They cause JavaScript syntax errors when they appear inside script blocks.
+  -->
+  <!-- Eliminate FOUC (Flash of Unstyled Content) and FOUT (Flash of Incorrect Theme) -->
+  <script>
+    (function() {
+  try {
+    // Apply the theme as quickly as possible to avoid flash
+    let saved;
+    try {
+      saved = localStorage.getItem('theme');
+    } catch (storageError) {
+      // Handle localStorage access errors (private browsing, cookies disabled)
+      console.warn('Unable to access localStorage:', storageError);
+    }
+
+    let prefersDark = false;
+    try {
+      prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    } catch (mediaError) {
+      // Handle matchMedia access errors (unsupported browsers)
+      console.warn('Unable to check media query:', mediaError);
+    }
+
+    const theme = saved ? saved : (prefersDark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', theme);
+    // Add theme class for CSS targeting
+    document.documentElement.classList.add(theme + '-theme');
+    // Mark when theme is set for CSS transitions
+    document.documentElement.classList.add('theme-set');
+  } catch (error) {
+    // Fallback for any other unexpected errors
+    console.warn('Theme initialization failed:', error);
+    // Apply default theme as fallback
+    try {
+      document.documentElement.setAttribute('data-theme', 'light');
+      document.documentElement.classList.add('light-theme');
+      document.documentElement.classList.add('theme-set');
+    } catch (fallbackError) {
+      // Silent catch for extreme cases
+      console.error('Critical theme fallback failed:', fallbackError);
+    }
+  }
+})();
+  </script>
+
+
+  <!-- No-JS fallback for theme and critical theming styles -->
+  <style>
+    /* Default light theme variables */
+    :root {
+      /* Base colors */
+      --color-background: #fff;
+      --color-text: #333;
+      --color-primary: #0066cc;
+      --color-secondary: #036;
+      --color-accent: #0099ff;
+      
+      /* UI elements */
+      --color-header-bg: #f5f5f5;
+      --color-footer-bg: #2d2e33;
+      --color-border: #e0e0e0;
+      --color-input-bg: #f9f9f9;
+      
+      /* Component colors */
+      --color-preloader-bg: #ffffff;
+      --color-loader: #0066cc;
+      --color-card-bg: #ffffff;
+      --color-code-bg: #f5f5f5;
+    }
+    
+    /* Dark theme variables applied via media query when JS is disabled */
+    @media (prefers-color-scheme: dark) {
+      :root:not(.theme-set) {
+        /* Base colors - dark mode */
+        --color-background: #1a1a1a;
+        --color-text: #f5f5f5;
+        --color-primary: #4d9fff;
+        --color-secondary: #88ccff;
+        --color-accent: #00bfff;
+        
+        /* UI elements - dark mode */
+        --color-header-bg: #121212;
+        --color-footer-bg: #121212;
+        --color-border: #333;
+        --color-input-bg: #2d2d2d;
+        
+        /* Component colors - dark mode */
+        --color-preloader-bg: #1a1a1a;
+        --color-loader: #4d9fff;
+        --color-card-bg: #222;
+        --color-code-bg: #2d2d2d;
+      }
+    }
+    
+    /* When JS sets the theme explicitly via data attribute */
+    [data-theme="dark"] {
+      /* Base colors - dark mode */
+      --color-background: #1a1a1a;
+      --color-text: #f5f5f5;
+      --color-primary: #4d9fff;
+      --color-secondary: #88ccff;
+      --color-accent: #00bfff;
+      
+      /* UI elements - dark mode */
+      --color-header-bg: #121212;
+      --color-footer-bg: #121212;
+      --color-border: #333;
+      --color-input-bg: #2d2d2d;
+      
+      /* Component colors - dark mode */
+      --color-preloader-bg: #1a1a1a;
+      --color-loader: #4d9fff;
+      --color-card-bg: #222;
+      --color-code-bg: #2d2d2d;
+    }
+    
+    /* Prevent transition flashes during initial load */
+    html:not(.transitions-enabled) * {
+      transition: none !important;
+    }
+    
+    /* Apply theme to preloader and early elements */
+    #preloader {
+      background-color: var(--color-preloader-bg);
+      color: var(--color-text);
+    }
+    
+    #loader {
+      border-color: var(--color-loader);
+      border-top-color: transparent;
+    }
+    
+    /* Noscript warning */
+    .noscript-warning {
+      background-color: var(--color-primary);
+      color: white;
+      text-align: center;
+      padding: 10px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+    }
+    
+    /* Theme indicator for no-JS */
+    .theme-indicator {
+      padding: 5px 10px;
+      border-radius: 4px;
+      background-color: var(--color-input-bg);
+      color: var(--color-text);
+      text-align: center;
+    }
+    
+    /* Hide JS-only elements when no JS */
+    .no-js .js-only {
+      display: none !important;
+    }
+    
+    /* Show no-JS alternatives */
+    .js .no-js-only {
+      display: none !important;
+    }
+  </style>
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="base-url" content="..">
+  <title>postProcess/central_film.py | Bretherton drops and bubbles</title>
+  
+  <!-- Critical CSS for fastest paint -->
+  <style>
+      .s-intro__title {
+          visibility: visible;
+          font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .s-header {
+          visibility: visible;
+      }
+      
+      /* Ensure theme toggle properly styled immediately */
+      .theme-toggle {
+          background-color: var(--color-background);
+          color: var(--color-text);
+      }
+      
+      /* Control SVG visibility based on theme */
+      [data-theme="dark"] .theme-toggle-icon.sun,
+      :root:not([data-theme="dark"]) .theme-toggle-icon.moon {
+          display: block;
+      }
+      
+      [data-theme="dark"] .theme-toggle-icon.moon,
+      :root:not([data-theme="dark"]) .theme-toggle-icon.sun {
+          display: none;
+      }
+  </style>
+
+  <!-- Critical Meta Tags -->
+  <meta name="description" content="A Python port of src-local/central-film.h. The in-solver observer is reset on every restore, so a 72-hour continuation cannot inherit earlier windows. This m...">
+  <meta name="author" content="CoMPhy Lab">
+  <meta name="robots" content="index, follow">
+  <meta name="keywords" content="_print_acceptance, _window_reset, build_parser, central_film_observer_push, central_film_relative_change, centralfilmmeasurement, class, does, film, stitch_logs">
+  <meta name="msapplication-TileColor" content="#da532c">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-title" content="CoMPhy Lab">
+
+  <!-- Preload critical resources -->
+  <link rel="preload" href="../assets/js/main.js" as="script">
+  <link rel="preload" href="../assets/css/fontello/css/fontello.css" as="style">
+  <link rel="preload" href="../assets/css/academicons-1.7.0/css/academicons.min.css" as="style">
+
+  <!-- Base stylesheets -->
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="../assets/css/custom_styles.css">
+  <link rel="stylesheet" href="../assets/css/command-palette.css">
+  <link rel="stylesheet" href="../assets/css/fontello/css/fontello.css">
+  <link rel="stylesheet" href="../assets/css/academicons-1.7.0/css/academicons.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+
+  <!-- Font optimization -->
+  <style>
+      @font-face {
+          font-display: swap;
+          font-family: 'System Font';
+          src: local('system-ui');
+      }
+  </style>
+
+  <!-- Favicon -->
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/favicon/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon/favicon-96x96.png">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon/favicon.svg">
+  <link rel="shortcut icon" href="../assets/favicon/favicon.ico">
+  <link rel="manifest" href="../assets/favicon/site.webmanifest">
+
+  <!-- Scripts with proper loading attributes -->
+  <script>
+    window.ASSET_PATH_PREFIX = "..";
+  </script>
+  <script src="../assets/js/jquery.min.js"></script>
+  <script src="../assets/js/jquery-ui.packed.js"></script>
+  <script src="../assets/js/plots.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2/dist/fuse.min.js"></script>
+  <!-- Config script must load before other scripts -->
+  <script src="../assets/js/config.js"></script>
+  <script defer src="../assets/js/html-sanitizer.js"></script>
+  <script defer src="../assets/js/search-helper.js"></script>
+  <script defer src="../assets/js/command-palette.js"></script>
+  <script defer src="../assets/js/command-data.js"></script>
+  <script defer src="../assets/js/main.js"></script>
+  <script defer src="../assets/js/theme-toggle.js"></script>
+  <!-- MathJax safe mode with links off: maths in page text cannot create links of any kind -->
+  <script>window.MathJax = {loader: {load: ['ui/safe']}, options: {safeOptions: {allow: {URLs: 'none'}}}};</script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha384-Wuix6BuhrWbjDBs24bXrjf4ZQ5aFeFWBuKkFekO2t8xFU0iNaLQfp2K6/1Nxveei" crossorigin="anonymous" id="MathJax-script"></script>
+  
+  <!-- Optimize page load performance -->
+  <script>
+    // Preconnect to critical domains
+    const preconnectDomains = [
+      'https://cdnjs.cloudflare.com',
+      'https://cdn.jsdelivr.net'
+    ];
+    
+    preconnectDomains.forEach(domain => {
+      const link = document.createElement('link');
+      link.rel = 'preconnect';
+      link.href = domain;
+      link.crossOrigin = 'anonymous';
+      document.head.appendChild(link);
+      
+      // Also add DNS prefetch as fallback
+      const dnsLink = document.createElement('link');
+      dnsLink.rel = 'dns-prefetch';
+      dnsLink.href = domain;
+      document.head.appendChild(dnsLink);
+    });
+    
+    // Detect when document is fully loaded to remove preloader
+    window.addEventListener('load', function() {
+      const preloader = document.getElementById('preloader');
+      if (preloader) {
+        preloader.style.opacity = '0';
+        setTimeout(() => {
+          preloader.style.display = 'none';
+        }, 300); // Match transition duration
+      }
+    });
+  </script>
+
+  <script>
+      // Load Font Awesome with proper environment detection and fallbacks
+      function loadStylesheet(href) {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = href;
+        link.crossOrigin = 'anonymous';
+        link.onerror = (e) => {
+          console.error(`Failed to load stylesheet: `, e);
+          console.log('Trying alternative Font Awesome source...');
+        };
+        document.head.appendChild(link);
+        return link;
+      }
+      
+      // Check if we're on localhost
+      if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+        // Use hardcoded version numbers for reliable loading
+        
+        // Load Font Awesome using multiple CDNs to maximize reliability for local development
+        loadStylesheet('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css');
+        // Backup CDN if the first one fails
+        loadStylesheet('https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css');
+        // Final local fallback - ensures it will work on any localhost environment
+        loadStylesheet('https://use.fontawesome.com/releases/v6.7.2/css/all.css');
+      } else {
+        // Use Kit for production with defer
+        var script = document.createElement('script');
+        script.src = 'https://kit.fontawesome.com/b1cfd9ca75.js';
+        script.crossOrigin = 'anonymous';
+        script.defer = true;
+        document.head.appendChild(script);
+      }
+    </script>
+
+  <script>
+      // Mark page as JS-enabled and manage transitions
+      document.documentElement.classList.remove('no-js');
+      document.documentElement.classList.add('js');
+      
+      // Allow CSS transitions after initial load to prevent transition flashes
+      window.addEventListener('DOMContentLoaded', () => {
+          setTimeout(() => {
+              document.documentElement.classList.add('transitions-enabled');
+          }, 100); // Short delay to ensure DOM is ready
+      });
+  </script>
+  <meta name="comphy-docs-sanitiser" content="1">
+</head>
+<body id="top">
+<script>
+window.repoName = "bretherton-drops-bubbles";
+window.githubOrg = "comphy-lab";
+window.baseDomain = "https://comphy-lab.org/bretherton-drops-bubbles";
+</script>
+
+
+    <!-- Preloader with theme variables applied -->
+    <div id="preloader">
+        <div id="loader"></div>
+    </div>
+
+    <noscript>
+        <div class="noscript-warning">
+            <p>This site works best with JavaScript enabled. Some features may be limited.</p>
+        </div>
+    </noscript>
+
+    <div id="page" class="s-pagewrap">
+        <header class="s-header">
+            <div class="s-header__logo">
+                <a class="logo" href="/">
+                    <img src="../assets/logos/CoMPhy-Lab-no-name.png" alt="CoMPhy Lab">
+                </a>
+                <a class="documentation-button" href="/bretherton-drops-bubbles">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>bretherton-drops-bubbles</span>
+                </a>
+            </div>
+            <a class="s-header__menu-toggle" href="#0">
+                <span class="s-header__menu-text">Menu</span>
+                <span class="s-header__menu-icon"></span>
+            </a>
+            <nav class="s-header__nav">
+                <a href="#0" class="s-header__nav-close-btn"><span>Close</span></a>
+                <ul class="s-header__nav-list">
+                    <li style="background: none;">
+                        <!-- JS theme toggle -->
+                        <div class="theme-toggle js-only" id="theme-toggle" aria-label="Toggle dark/light theme">
+                            <svg class="theme-toggle-icon moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                            </svg>
+                            <svg class="theme-toggle-icon sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="5"></circle>
+                                <line x1="12" y1="1" x2="12" y2="3"></line>
+                                <line x1="12" y1="21" x2="12" y2="23"></line>
+                                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                <line x1="1" y1="12" x2="3" y2="12"></line>
+                                <line x1="21" y1="12" x2="23" y2="12"></line>
+                                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                            </svg>
+                        </div>
+                    </li>
+                    <!-- NOTE: The following links are organization-specific. Customize for your organization. -->
+                    <li style="background: none;"><a href="https://scholar.google.com/citations?user=tHb_qZoAAAAJ&hl=en" style="background: none; padding: 0;" aria-label="Google Scholar Profile"><i class="ai ai-google-scholar" style="font-size: 1.75em;"></i></a></li>
+                    <li style="background: none;"><a href="https://github.com/comphy-lab" style="background: none; padding: 0;" aria-label="GitHub Organization"><i class="fa-brands fa-github" style="font-size: 1.75em"></i></a></li>
+                    <li><a href="https://comphy-lab.org/#about" class="smoothscroll">About</a></li>
+                    <li><a href="https://comphy-lab.org/team/">Team</a></li>
+                    <li><a href="https://comphy-lab.org/research">Research</a></li>
+                    <li><a href="https://comphy-lab.org/teaching">Teaching</a></li>
+                    <li><a href="https://comphy-lab.org/join">Join Us</a></li>
+                    <li><a href="https://blogs.comphy-lab.org/">Blog</a></li>
+                    <li style="background: none;"><a href="https://bsky.app/profile/comphy-lab.org" style="background: none; padding: 0;" aria-label="Bluesky Profile"><i class="fa-brands fa-bluesky" style="font-size: 1.75em; color: #0085ff;"></i></a></li>
+                    <!-- Command Palette Button (Styled like search) -->
+                    <li class="command-palette-button">
+                        <div class="command-wrapper">
+                            <button class="command-k-style-btn" id="command-palette-btn" aria-label="Open command palette">
+                                <span class="default-theme-text">ctrl K</span>
+                                <span class="mac-theme-text">⌘ K</span>
+                                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                            </button>
+                        </div>
+                    </li>
+                </ul>
+            </nav>
+        </header>
+
+        <!-- Main content -->
+        <main class="content">
+            
+            <div class="page-content">
+                
+                                <h1 class="page-title">postProcess/central_film.py</h1>
+                
+                                
+                                <div class="raw-file-button-container">
+                    <a href="https://github.com/comphy-lab/bretherton-drops-bubbles/raw/main/postProcess/central_film.py" class="raw-file-button" target="_blank" rel="noopener noreferrer">
+                        <i class="fa-brands fa-github"></i> See raw file
+                    </a>
+                </div>
+                
+                <div class="code-block-container"><div class="code-block-container"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">#!/usr/bin/env python3</span></span></code></pre></div></div>
+<h1 id="central-film-observer-and-offline-log-acceptance">Central-film
+observer and offline log acceptance</h1>
+<p>A Python port of <code>src-local/central-film.h</code>. The in-solver
+observer is reset on every restore, so a 72-hour continuation cannot
+inherit earlier windows. This module rebuilds the same windows from one
+or more <code>c*-log</code> files. Logs that append across a compatible
+restart, or sequential logs from later allocations, are stitched on
+physical time. Overlapping or non-monotonic prefix rows are skipped so a
+restart does not clear a hold that the film has already earned.</p>
+<p>This is a software contract for the observation predicate. It does
+not establish grid independence or agreement with Taylor’s
+measurements.</p>
+<h2 id="author">Author</h2>
+<p>Vatsal Sanjay (vatsal.sanjay@comphy-lab.org) CoMPhy Lab, Durham
+University</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="im">from</span> __future__ <span class="im">import</span> annotations</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="im">import</span> argparse</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="im">import</span> json</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="im">import</span> math</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="im">import</span> sys</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="im">from</span> dataclasses <span class="im">import</span> dataclass</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="im">from</span> typing <span class="im">import</span> Mapping, Sequence, TextIO</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="at">@dataclass</span>(frozen<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">class</span> CentralFilmConfig:</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    advance_window: <span class="bu">float</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    minimum_observed_advance: <span class="bu">float</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    film_relative_tolerance: <span class="bu">float</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    front_speed_relative_tolerance: <span class="bu">float</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    minimum_coverage: <span class="bu">float</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    maximum_spatial_spread: <span class="bu">float</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    minimum_fresh_fraction: <span class="bu">float</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    minimum_cells: <span class="bu">float</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    shape_relative_tolerance: <span class="bu">float</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    hold_windows: <span class="bu">int</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="at">@dataclass</span>(frozen<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">class</span> CentralFilmMeasurement:</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    time: <span class="bu">float</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    front: <span class="bu">float</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    rear: <span class="bu">float</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    centroid: <span class="bu">float</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    film: <span class="bu">float</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    spatial_spread: <span class="bu">float</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    coverage: <span class="bu">float</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    fresh_fraction: <span class="bu">float</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    minimum_cells: <span class="bu">float</span></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="at">@dataclass</span></span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">class</span> CentralFilmWindow:</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    advance: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    film: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    front_speed: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    rear_speed: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    centroid_speed: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    film_drift: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    front_speed_drift: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    shape_speed_mismatch: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    length_drift: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    minimum_coverage: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    maximum_spatial_spread: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    minimum_fresh_fraction: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    minimum_cells: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    hold_count: <span class="bu">int</span> <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    shape_hold_count: <span class="bu">int</span> <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    quality_ok: <span class="bu">bool</span> <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    stable: <span class="bu">bool</span> <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    film_converged: <span class="bu">bool</span> <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    shape_steady: <span class="bu">bool</span> <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    shape_converged: <span class="bu">bool</span> <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="at">@dataclass</span></span>
+<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">class</span> CentralFilmObserver:</span>
+<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    config: CentralFilmConfig</span>
+<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    first: CentralFilmMeasurement <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    previous: CentralFilmMeasurement <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    window_start: CentralFilmMeasurement <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    film_integral: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    covered_advance: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    previous_window_film: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    previous_front_speed: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    minimum_coverage: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    maximum_spatial_spread: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    minimum_fresh_fraction: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    minimum_cells: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    hold_count: <span class="bu">int</span> <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    shape_hold_count: <span class="bu">int</span> <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    initialized: <span class="bu">bool</span> <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    have_previous_window: <span class="bu">bool</span> <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> central_film_quantile(values: Sequence[<span class="bu">float</span>], quantile: <span class="bu">float</span>) <span class="op">-&gt;</span> <span class="bu">float</span>:</span></code></pre></div></div>
+<p>Linearly interpolated quantile of a copied, sorted sample.</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> (</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="kw">not</span> values</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="kw">or</span> <span class="kw">not</span> math.isfinite(quantile)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="kw">or</span> quantile <span class="op">&lt;</span> <span class="fl">0.0</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="kw">or</span> quantile <span class="op">&gt;</span> <span class="fl">1.0</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    ):</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">return</span> math.nan</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    ordered <span class="op">=</span> <span class="bu">sorted</span>(values)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    index <span class="op">=</span> quantile <span class="op">*</span> (<span class="bu">len</span>(ordered) <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    lower <span class="op">=</span> math.floor(index)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    lo <span class="op">=</span> <span class="bu">int</span>(lower)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    hi <span class="op">=</span> lo <span class="op">+</span> <span class="dv">1</span> <span class="cf">if</span> lo <span class="op">+</span> <span class="dv">1</span> <span class="op">&lt;</span> <span class="bu">len</span>(ordered) <span class="cf">else</span> lo</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> ordered[lo] <span class="op">+</span> (index <span class="op">-</span> lower) <span class="op">*</span> (ordered[hi] <span class="op">-</span> ordered[lo])</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> central_film_median(values: Sequence[<span class="bu">float</span>]) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> central_film_quantile(values, <span class="fl">0.5</span>)</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> central_film_observer_init(config: CentralFilmConfig) <span class="op">-&gt;</span> CentralFilmObserver:</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> CentralFilmObserver(config<span class="op">=</span>config)</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> central_film_observer_reset(observer: CentralFilmObserver) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    config <span class="op">=</span> observer.config</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    observer.__dict__.update(CentralFilmObserver(config<span class="op">=</span>config).__dict__)</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> central_film_relative_change(current: <span class="bu">float</span>, previous: <span class="bu">float</span>) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> <span class="bu">abs</span>(current <span class="op">-</span> previous) <span class="op">/</span> <span class="bu">abs</span>(previous) <span class="cf">if</span> previous <span class="op">!=</span> <span class="fl">0.0</span> <span class="cf">else</span> math.inf</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> _window_reset(observer: CentralFilmObserver, sample: CentralFilmMeasurement) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    observer.window_start <span class="op">=</span> sample</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    observer.previous <span class="op">=</span> sample</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    observer.film_integral <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    observer.covered_advance <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    observer.minimum_coverage <span class="op">=</span> sample.coverage</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    observer.maximum_spatial_spread <span class="op">=</span> sample.spatial_spread</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    observer.minimum_fresh_fraction <span class="op">=</span> sample.fresh_fraction</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    observer.minimum_cells <span class="op">=</span> sample.minimum_cells</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> _finite_sample(sample: CentralFilmMeasurement) <span class="op">-&gt;</span> <span class="bu">bool</span>:</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> <span class="bu">all</span>(</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        math.isfinite(value)</span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">for</span> value <span class="kw">in</span> (</span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            sample.time,</span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            sample.front,</span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            sample.rear,</span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            sample.centroid,</span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            sample.film,</span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            sample.spatial_spread,</span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            sample.coverage,</span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            sample.fresh_fraction,</span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            sample.minimum_cells,</span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        )</span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    )</span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> _sample_quality(config: CentralFilmConfig, sample: CentralFilmMeasurement) <span class="op">-&gt;</span> <span class="bu">bool</span>:</span>
+<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> (</span>
+<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        sample.film <span class="op">&gt;</span> <span class="fl">0.0</span></span>
+<span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="kw">and</span> sample.coverage <span class="op">&gt;=</span> config.minimum_coverage</span>
+<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="kw">and</span> sample.spatial_spread <span class="op">&lt;=</span> config.maximum_spatial_spread</span>
+<span id="cb3-66"><a href="#cb3-66" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="kw">and</span> sample.fresh_fraction <span class="op">&gt;=</span> config.minimum_fresh_fraction</span>
+<span id="cb3-67"><a href="#cb3-67" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="kw">and</span> (config.minimum_cells <span class="op">&lt;=</span> <span class="fl">0.0</span> <span class="kw">or</span> sample.minimum_cells <span class="op">&gt;=</span> config.minimum_cells)</span>
+<span id="cb3-68"><a href="#cb3-68" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    )</span>
+<span id="cb3-69"><a href="#cb3-69" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-70"><a href="#cb3-70" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb3-71"><a href="#cb3-71" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> central_film_observer_push(</span>
+<span id="cb3-72"><a href="#cb3-72" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    observer: CentralFilmObserver <span class="op">|</span> <span class="va">None</span>,</span>
+<span id="cb3-73"><a href="#cb3-73" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    sample: CentralFilmMeasurement,</span>
+<span id="cb3-74"><a href="#cb3-74" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    window: CentralFilmWindow <span class="op">|</span> <span class="va">None</span>,</span>
+<span id="cb3-75"><a href="#cb3-75" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>) <span class="op">-&gt;</span> <span class="bu">bool</span>:</span></code></pre></div></div>
+<p>Add one sample. True only when an advance window has just closed.</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> observer <span class="kw">is</span> <span class="va">None</span> <span class="kw">or</span> window <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">return</span> <span class="va">False</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> <span class="kw">not</span> _finite_sample(sample):</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        central_film_observer_reset(observer)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">return</span> <span class="va">False</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    config <span class="op">=</span> observer.config</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> <span class="kw">not</span> _sample_quality(config, sample):</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        central_film_observer_reset(observer)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">return</span> <span class="va">False</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> <span class="kw">not</span> observer.initialized:</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        observer.initialized <span class="op">=</span> <span class="va">True</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        observer.first <span class="op">=</span> sample</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        _window_reset(observer, sample)</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">return</span> <span class="va">False</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">assert</span> observer.previous <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span> <span class="kw">and</span> observer.window_start <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> sample.time <span class="op">&lt;=</span> observer.previous.time <span class="kw">or</span> sample.front <span class="op">&lt;=</span> observer.previous.front:</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        central_film_observer_reset(observer)</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        observer.initialized <span class="op">=</span> <span class="va">True</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        observer.first <span class="op">=</span> sample</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        _window_reset(observer, sample)</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">return</span> <span class="va">False</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    advance <span class="op">=</span> sample.front <span class="op">-</span> observer.previous.front</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> advance <span class="op">&gt;</span> <span class="fl">0.0</span>:</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        observer.film_integral <span class="op">+=</span> <span class="fl">0.5</span> <span class="op">*</span> (sample.film <span class="op">+</span> observer.previous.film) <span class="op">*</span> advance</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        observer.covered_advance <span class="op">+=</span> advance</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    observer.minimum_coverage <span class="op">=</span> <span class="bu">min</span>(observer.minimum_coverage, sample.coverage)</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    observer.maximum_spatial_spread <span class="op">=</span> <span class="bu">max</span>(</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        observer.maximum_spatial_spread, sample.spatial_spread</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    )</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    observer.minimum_fresh_fraction <span class="op">=</span> <span class="bu">min</span>(</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        observer.minimum_fresh_fraction, sample.fresh_fraction</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    )</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    observer.minimum_cells <span class="op">=</span> <span class="bu">min</span>(observer.minimum_cells, sample.minimum_cells)</span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    observer.previous <span class="op">=</span> sample</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    span <span class="op">=</span> sample.front <span class="op">-</span> observer.window_start.front</span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    elapsed <span class="op">=</span> sample.time <span class="op">-</span> observer.window_start.time</span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> span <span class="op">&lt;</span> config.advance_window <span class="kw">or</span> observer.covered_advance <span class="op">&lt;=</span> <span class="fl">0.0</span> <span class="kw">or</span> elapsed <span class="op">&lt;=</span> <span class="fl">0.0</span>:</span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">return</span> <span class="va">False</span></span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    window.__dict__.update(CentralFilmWindow().__dict__)</span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    window.advance <span class="op">=</span> span</span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    window.film <span class="op">=</span> observer.film_integral <span class="op">/</span> observer.covered_advance</span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    window.front_speed <span class="op">=</span> span <span class="op">/</span> elapsed</span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    window.rear_speed <span class="op">=</span> (sample.rear <span class="op">-</span> observer.window_start.rear) <span class="op">/</span> elapsed</span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    window.centroid_speed <span class="op">=</span> (</span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        sample.centroid <span class="op">-</span> observer.window_start.centroid</span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    ) <span class="op">/</span> elapsed</span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    window.minimum_coverage <span class="op">=</span> observer.minimum_coverage</span>
+<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    window.maximum_spatial_spread <span class="op">=</span> observer.maximum_spatial_spread</span>
+<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    window.minimum_fresh_fraction <span class="op">=</span> observer.minimum_fresh_fraction</span>
+<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    window.minimum_cells <span class="op">=</span> observer.minimum_cells</span>
+<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    length0 <span class="op">=</span> observer.window_start.front <span class="op">-</span> observer.window_start.rear</span>
+<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    length1 <span class="op">=</span> sample.front <span class="op">-</span> sample.rear</span>
+<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    window.length_drift <span class="op">=</span> <span class="bu">abs</span>(length1 <span class="op">-</span> length0) <span class="op">/</span> length0 <span class="cf">if</span> length0 <span class="op">&gt;</span> <span class="fl">0.0</span> <span class="cf">else</span> math.inf</span>
+<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    speed_scale <span class="op">=</span> <span class="bu">abs</span>(window.centroid_speed)</span>
+<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    window.shape_speed_mismatch <span class="op">=</span> (</span>
+<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="bu">max</span>(</span>
+<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            <span class="bu">abs</span>(window.front_speed <span class="op">-</span> window.centroid_speed),</span>
+<span id="cb4-62"><a href="#cb4-62" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            <span class="bu">abs</span>(window.rear_speed <span class="op">-</span> window.centroid_speed),</span>
+<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        )</span>
+<span id="cb4-64"><a href="#cb4-64" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="op">/</span> speed_scale</span>
+<span id="cb4-65"><a href="#cb4-65" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">if</span> speed_scale <span class="op">&gt;</span> <span class="fl">0.0</span></span>
+<span id="cb4-66"><a href="#cb4-66" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">else</span> math.inf</span>
+<span id="cb4-67"><a href="#cb4-67" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    )</span>
+<span id="cb4-68"><a href="#cb4-68" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    window.quality_ok <span class="op">=</span> (</span>
+<span id="cb4-69"><a href="#cb4-69" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        window.film <span class="op">&gt;</span> <span class="fl">0.0</span></span>
+<span id="cb4-70"><a href="#cb4-70" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="kw">and</span> window.front_speed <span class="op">&gt;</span> <span class="fl">0.0</span></span>
+<span id="cb4-71"><a href="#cb4-71" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="kw">and</span> window.minimum_coverage <span class="op">&gt;=</span> config.minimum_coverage</span>
+<span id="cb4-72"><a href="#cb4-72" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="kw">and</span> window.maximum_spatial_spread <span class="op">&lt;=</span> config.maximum_spatial_spread</span>
+<span id="cb4-73"><a href="#cb4-73" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="kw">and</span> window.minimum_fresh_fraction <span class="op">&gt;=</span> config.minimum_fresh_fraction</span>
+<span id="cb4-74"><a href="#cb4-74" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="kw">and</span> (config.minimum_cells <span class="op">&lt;=</span> <span class="fl">0.0</span> <span class="kw">or</span> window.minimum_cells <span class="op">&gt;=</span> config.minimum_cells)</span>
+<span id="cb4-75"><a href="#cb4-75" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    )</span>
+<span id="cb4-76"><a href="#cb4-76" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    window.shape_steady <span class="op">=</span> (</span>
+<span id="cb4-77"><a href="#cb4-77" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        window.shape_speed_mismatch <span class="op">&lt;=</span> config.shape_relative_tolerance</span>
+<span id="cb4-78"><a href="#cb4-78" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="kw">and</span> window.length_drift <span class="op">&lt;=</span> config.shape_relative_tolerance</span>
+<span id="cb4-79"><a href="#cb4-79" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    )</span>
+<span id="cb4-80"><a href="#cb4-80" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-81"><a href="#cb4-81" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> observer.have_previous_window:</span>
+<span id="cb4-82"><a href="#cb4-82" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        window.film_drift <span class="op">=</span> central_film_relative_change(</span>
+<span id="cb4-83"><a href="#cb4-83" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            window.film, observer.previous_window_film</span>
+<span id="cb4-84"><a href="#cb4-84" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        )</span>
+<span id="cb4-85"><a href="#cb4-85" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        window.front_speed_drift <span class="op">=</span> central_film_relative_change(</span>
+<span id="cb4-86"><a href="#cb4-86" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            window.front_speed, observer.previous_front_speed</span>
+<span id="cb4-87"><a href="#cb4-87" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        )</span>
+<span id="cb4-88"><a href="#cb4-88" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">assert</span> observer.first <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span></span>
+<span id="cb4-89"><a href="#cb4-89" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        observed <span class="op">=</span> sample.front <span class="op">-</span> observer.first.front</span>
+<span id="cb4-90"><a href="#cb4-90" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        window.stable <span class="op">=</span> (</span>
+<span id="cb4-91"><a href="#cb4-91" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            window.quality_ok</span>
+<span id="cb4-92"><a href="#cb4-92" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            <span class="kw">and</span> observed <span class="op">&gt;=</span> config.minimum_observed_advance</span>
+<span id="cb4-93"><a href="#cb4-93" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            <span class="kw">and</span> window.film_drift <span class="op">&lt;=</span> config.film_relative_tolerance</span>
+<span id="cb4-94"><a href="#cb4-94" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            <span class="kw">and</span> window.front_speed_drift <span class="op">&lt;=</span> config.front_speed_relative_tolerance</span>
+<span id="cb4-95"><a href="#cb4-95" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        )</span>
+<span id="cb4-96"><a href="#cb4-96" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        observer.hold_count <span class="op">=</span> observer.hold_count <span class="op">+</span> <span class="dv">1</span> <span class="cf">if</span> window.stable <span class="cf">else</span> <span class="dv">0</span></span>
+<span id="cb4-97"><a href="#cb4-97" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        observer.shape_hold_count <span class="op">=</span> (</span>
+<span id="cb4-98"><a href="#cb4-98" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            observer.shape_hold_count <span class="op">+</span> <span class="dv">1</span> <span class="cf">if</span> window.stable <span class="kw">and</span> window.shape_steady <span class="cf">else</span> <span class="dv">0</span></span>
+<span id="cb4-99"><a href="#cb4-99" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        )</span>
+<span id="cb4-100"><a href="#cb4-100" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">else</span>:</span>
+<span id="cb4-101"><a href="#cb4-101" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        window.film_drift <span class="op">=</span> math.inf</span>
+<span id="cb4-102"><a href="#cb4-102" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        window.front_speed_drift <span class="op">=</span> math.inf</span>
+<span id="cb4-103"><a href="#cb4-103" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        observer.hold_count <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb4-104"><a href="#cb4-104" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        observer.shape_hold_count <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb4-105"><a href="#cb4-105" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        observer.have_previous_window <span class="op">=</span> <span class="va">True</span></span>
+<span id="cb4-106"><a href="#cb4-106" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-107"><a href="#cb4-107" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    observer.previous_window_film <span class="op">=</span> window.film</span>
+<span id="cb4-108"><a href="#cb4-108" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    observer.previous_front_speed <span class="op">=</span> window.front_speed</span>
+<span id="cb4-109"><a href="#cb4-109" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    window.hold_count <span class="op">=</span> observer.hold_count</span>
+<span id="cb4-110"><a href="#cb4-110" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    window.shape_hold_count <span class="op">=</span> observer.shape_hold_count</span>
+<span id="cb4-111"><a href="#cb4-111" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    window.film_converged <span class="op">=</span> observer.hold_count <span class="op">&gt;=</span> config.hold_windows</span>
+<span id="cb4-112"><a href="#cb4-112" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    window.shape_converged <span class="op">=</span> observer.shape_hold_count <span class="op">&gt;=</span> config.hold_windows</span>
+<span id="cb4-113"><a href="#cb4-113" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    _window_reset(observer, sample)</span>
+<span id="cb4-114"><a href="#cb4-114" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> <span class="va">True</span></span>
+<span id="cb4-115"><a href="#cb4-115" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-116"><a href="#cb4-116" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb4-117"><a href="#cb4-117" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> parse_params(path: Path) <span class="op">-&gt;</span> <span class="bu">dict</span>[<span class="bu">str</span>, <span class="bu">float</span> <span class="op">|</span> <span class="bu">str</span>]:</span></code></pre></div></div>
+<p>Read the runner-written <code>case.params</code> next to a log.</p>
+<p>The solver’s only parameter path is
+<code>src-local/parse_params.h</code>. This function does not re-parse
+the source; it reads the copy the runner already wrote for that
+case.</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    values: <span class="bu">dict</span>[<span class="bu">str</span>, <span class="bu">float</span> <span class="op">|</span> <span class="bu">str</span>] <span class="op">=</span> {}</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">for</span> raw <span class="kw">in</span> path.read_text(encoding<span class="op">=</span><span class="st">"utf-8"</span>).splitlines():</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        line <span class="op">=</span> raw.split(<span class="st">"#"</span>, <span class="dv">1</span>)[<span class="dv">0</span>].strip()</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">if</span> <span class="st">"="</span> <span class="kw">not</span> <span class="kw">in</span> line:</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            <span class="cf">continue</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        key, text <span class="op">=</span> line.split(<span class="st">"="</span>, <span class="dv">1</span>)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        token <span class="op">=</span> text.strip()</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">try</span>:</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            values[key.strip()] <span class="op">=</span> <span class="bu">float</span>(token)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">except</span> <span class="pp">ValueError</span>:</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            values[key.strip()] <span class="op">=</span> token</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> values</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> config_from_params(params: Mapping[<span class="bu">str</span>, <span class="bu">float</span> <span class="op">|</span> <span class="bu">str</span>]) <span class="op">-&gt;</span> CentralFilmConfig:</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="kw">def</span> number(name: <span class="bu">str</span>, default: <span class="bu">float</span>) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        value <span class="op">=</span> params.get(name, default)</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">return</span> <span class="bu">float</span>(value)</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> CentralFilmConfig(</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        advance_window<span class="op">=</span>number(<span class="st">"advWin"</span>, <span class="fl">0.25</span>),</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        minimum_observed_advance<span class="op">=</span>number(<span class="st">"advMin"</span>, <span class="fl">1.0</span>),</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        film_relative_tolerance<span class="op">=</span>number(<span class="st">"bTol"</span>, <span class="fl">2e-3</span>),</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        front_speed_relative_tolerance<span class="op">=</span>number(<span class="st">"speedTol"</span>, <span class="fl">0.02</span>),</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        minimum_coverage<span class="op">=</span>number(<span class="st">"filmCoverage"</span>, <span class="fl">0.95</span>),</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        maximum_spatial_spread<span class="op">=</span>number(<span class="st">"filmFlatTol"</span>, <span class="fl">0.05</span>),</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        minimum_fresh_fraction<span class="op">=</span>number(<span class="st">"freshFracMin"</span>, <span class="fl">0.98</span>),</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        minimum_cells<span class="op">=</span>number(<span class="st">"filmCells"</span>, <span class="fl">4.0</span>),</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        shape_relative_tolerance<span class="op">=</span>number(<span class="st">"shapeTol"</span>, <span class="fl">0.02</span>),</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        hold_windows<span class="op">=</span><span class="bu">int</span>(number(<span class="st">"convHold"</span>, <span class="dv">3</span>)),</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    )</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> _truthy(value: <span class="bu">float</span> <span class="op">|</span> <span class="bu">str</span>, default: <span class="bu">bool</span> <span class="op">=</span> <span class="va">True</span>) <span class="op">-&gt;</span> <span class="bu">bool</span>:</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> <span class="bu">isinstance</span>(value, <span class="bu">str</span>):</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">return</span> value.strip().lower() <span class="kw">not</span> <span class="kw">in</span> {<span class="st">"0"</span>, <span class="st">"false"</span>, <span class="st">"no"</span>, <span class="st">"off"</span>}</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> <span class="bu">bool</span>(value) <span class="cf">if</span> value <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span> <span class="cf">else</span> default</span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="at">@dataclass</span>(frozen<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">class</span> LogSample:</span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    path: Path</span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    row: <span class="bu">int</span></span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    time: <span class="bu">float</span></span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    front: <span class="bu">float</span></span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    rear: <span class="bu">float</span></span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    centroid: <span class="bu">float</span></span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    film: <span class="bu">float</span></span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    spatial_spread: <span class="bu">float</span></span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    coverage: <span class="bu">float</span></span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    fresh_fraction: <span class="bu">float</span></span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    minimum_cells: <span class="bu">float</span></span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    iteration: <span class="bu">int</span> <span class="op">=</span> <span class="op">-</span><span class="dv">1</span></span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> parse_log(path: Path) <span class="op">-&gt;</span> <span class="bu">list</span>[LogSample]:</span></code></pre></div></div>
+<p>Read one central-film case log. Older eight-column logs are
+rejected.</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    samples: <span class="bu">list</span>[LogSample] <span class="op">=</span> []</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">with</span> path.<span class="bu">open</span>(encoding<span class="op">=</span><span class="st">"utf-8"</span>) <span class="im">as</span> handle:</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">for</span> row, raw <span class="kw">in</span> <span class="bu">enumerate</span>(handle, start<span class="op">=</span><span class="dv">1</span>):</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            line <span class="op">=</span> raw.strip()</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            <span class="cf">if</span> <span class="kw">not</span> line <span class="kw">or</span> line.startswith(<span class="st">"#"</span>):</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                <span class="cf">continue</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            parts <span class="op">=</span> line.split()</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            <span class="cf">if</span> <span class="bu">len</span>(parts) <span class="op">&lt;</span> <span class="dv">15</span>:</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                <span class="cf">raise</span> <span class="pp">ValueError</span>(</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                    <span class="ss">f"</span><span class="sc">{</span>path<span class="sc">}</span><span class="ss">:</span><span class="sc">{</span>row<span class="sc">}</span><span class="ss"> has </span><span class="sc">{</span><span class="bu">len</span>(parts)<span class="sc">}</span><span class="ss"> columns; "</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                    <span class="st">"central-film logs need bCentral and minCells"</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                )</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            <span class="cf">try</span>:</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                values <span class="op">=</span> [<span class="bu">float</span>(item) <span class="cf">for</span> item <span class="kw">in</span> parts[:<span class="dv">15</span>]]</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            <span class="cf">except</span> <span class="pp">ValueError</span> <span class="im">as</span> error:</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="ss">f"</span><span class="sc">{</span>path<span class="sc">}</span><span class="ss">:</span><span class="sc">{</span>row<span class="sc">}</span><span class="ss"> is not numeric"</span>) <span class="im">from</span> error</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            samples.append(</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                LogSample(</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                    path<span class="op">=</span>path,</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                    row<span class="op">=</span>row,</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                    time<span class="op">=</span>values[<span class="dv">2</span>],</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                    front<span class="op">=</span>values[<span class="dv">5</span>],</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                    rear<span class="op">=</span>values[<span class="dv">6</span>],</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                    centroid<span class="op">=</span>values[<span class="dv">13</span>],</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                    film<span class="op">=</span>values[<span class="dv">8</span>],</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                    spatial_spread<span class="op">=</span>values[<span class="dv">9</span>],</span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                    coverage<span class="op">=</span>values[<span class="dv">10</span>],</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                    fresh_fraction<span class="op">=</span>values[<span class="dv">11</span>],</span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                    minimum_cells<span class="op">=</span>values[<span class="dv">12</span>],</span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                    iteration<span class="op">=</span><span class="bu">int</span>(values[<span class="dv">0</span>]),</span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                )</span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            )</span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> <span class="kw">not</span> samples:</span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="ss">f"no data rows in </span><span class="sc">{</span>path<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> samples</span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> _first_sample_time(path: Path) <span class="op">-&gt;</span> <span class="bu">float</span>:</span>
+<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    samples <span class="op">=</span> parse_log(path)</span>
+<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> samples[<span class="dv">0</span>].time</span>
+<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> _restart_rollback(stitched: Sequence[LogSample], sample: LogSample) <span class="op">-&gt;</span> <span class="bu">int</span> <span class="op">|</span> <span class="va">None</span>:</span></code></pre></div></div>
+<p>Return how many rows a checkpoint restore keeps, or None if it is not
+one.</p>
+<p>A restore that appends to a carried log rewinds time and the
+iteration counter to the dump. The superseded rows are replaced by the
+restored trajectory; any other reversal is left for the observer to
+reset on.</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> <span class="kw">not</span> stitched <span class="kw">or</span> sample.time <span class="op">&gt;</span> stitched[<span class="op">-</span><span class="dv">1</span>].time:</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">return</span> <span class="va">None</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> sample.iteration <span class="op">&lt;</span> <span class="dv">0</span> <span class="kw">or</span> sample.iteration <span class="op">&gt;=</span> stitched[<span class="op">-</span><span class="dv">1</span>].iteration:</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">return</span> <span class="va">None</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    keep <span class="op">=</span> <span class="bu">len</span>(stitched)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">while</span> keep <span class="kw">and</span> stitched[keep <span class="op">-</span> <span class="dv">1</span>].time <span class="op">&gt;=</span> sample.time:</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        keep <span class="op">-=</span> <span class="dv">1</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> keep <span class="op">==</span> <span class="dv">0</span>:</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">return</span> <span class="dv">0</span> <span class="cf">if</span> stitched[<span class="dv">0</span>].iteration <span class="op">&lt;=</span> sample.iteration <span class="cf">else</span> <span class="va">None</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> stitched[keep <span class="op">-</span> <span class="dv">1</span>].iteration <span class="op">&gt;=</span> sample.iteration:</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">return</span> <span class="va">None</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> keep</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> stitch_logs(paths: Sequence[Path]) <span class="op">-&gt;</span> <span class="bu">list</span>[LogSample]:</span></code></pre></div></div>
+<p>Concatenate logs in order, dropping each file’s overlapping
+prefix.</p>
+<p>A checkpoint restore that appends to a carried log rewinds both time
+and iteration; the restored rows supersede the rows after the dump time.
+Other non-monotonic or non-finite samples are passed through so they
+reset the observer, matching the C contract.</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    stitched: <span class="bu">list</span>[LogSample] <span class="op">=</span> []</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">for</span> path <span class="kw">in</span> paths:</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        in_prefix <span class="op">=</span> <span class="va">True</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">for</span> sample <span class="kw">in</span> parse_log(path):</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            <span class="cf">if</span> in_prefix <span class="kw">and</span> stitched <span class="kw">and</span> (</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                sample.time <span class="op">&lt;=</span> stitched[<span class="op">-</span><span class="dv">1</span>].time</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                <span class="kw">or</span> sample.front <span class="op">&lt;=</span> stitched[<span class="op">-</span><span class="dv">1</span>].front</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            ):</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                <span class="cf">continue</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            in_prefix <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            keep <span class="op">=</span> _restart_rollback(stitched, sample)</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            <span class="cf">if</span> keep <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                <span class="kw">del</span> stitched[keep:]</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            stitched.append(sample)</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> <span class="kw">not</span> stitched:</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">"stitched log is empty"</span>)</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> stitched</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> _measurement(sample: LogSample) <span class="op">-&gt;</span> CentralFilmMeasurement:</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> CentralFilmMeasurement(</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        time<span class="op">=</span>sample.time,</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        front<span class="op">=</span>sample.front,</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        rear<span class="op">=</span>sample.rear,</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        centroid<span class="op">=</span>sample.centroid,</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        film<span class="op">=</span>sample.film,</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        spatial_spread<span class="op">=</span>sample.spatial_spread,</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        coverage<span class="op">=</span>sample.coverage,</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        fresh_fraction<span class="op">=</span>sample.fresh_fraction,</span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        minimum_cells<span class="op">=</span>sample.minimum_cells,</span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    )</span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="at">@dataclass</span></span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">class</span> Acceptance:</span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    film_converged: <span class="bu">bool</span></span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    shape_converged: <span class="bu">bool</span></span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    success: <span class="bu">bool</span></span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    windows: <span class="bu">int</span></span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    last_window: CentralFilmWindow <span class="op">|</span> <span class="va">None</span></span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    last_time: <span class="bu">float</span> <span class="op">|</span> <span class="va">None</span></span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    samples: <span class="bu">int</span></span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    eligible_samples: <span class="bu">int</span></span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    solver_tol: <span class="bu">float</span></span>
+<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    hold_count: <span class="bu">int</span> <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    shape_hold_count: <span class="bu">int</span> <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb8-49"><a href="#cb8-49" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> accept_samples(</span>
+<span id="cb8-50"><a href="#cb8-50" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    samples: Sequence[LogSample],</span>
+<span id="cb8-51"><a href="#cb8-51" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    params: Mapping[<span class="bu">str</span>, <span class="bu">float</span> <span class="op">|</span> <span class="bu">str</span>],</span>
+<span id="cb8-52"><a href="#cb8-52" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="op">*</span>,</span>
+<span id="cb8-53"><a href="#cb8-53" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    require_shape: <span class="bu">bool</span> <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> <span class="va">None</span>,</span>
+<span id="cb8-54"><a href="#cb8-54" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>) <span class="op">-&gt;</span> Acceptance:</span></code></pre></div></div>
+<p>Replay stitched samples with a single initial burn, not a per-restart
+burn.</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    config <span class="op">=</span> config_from_params(params)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    observer <span class="op">=</span> central_film_observer_init(config)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    window <span class="op">=</span> CentralFilmWindow()</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    t_ramp <span class="op">=</span> <span class="bu">float</span>(params.get(<span class="st">"tRamp"</span>, <span class="fl">1.0</span>))</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    burn <span class="op">=</span> <span class="bu">max</span>(</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="bu">float</span>(params.get(<span class="st">"restartBurnR"</span>, <span class="fl">0.0</span>)),</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="bu">float</span>(params.get(<span class="st">"regridBurnR"</span>, <span class="fl">0.0</span>)),</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    )</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    require <span class="op">=</span> (</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        _truthy(params.get(<span class="st">"requireShapeSteady"</span>, <span class="fl">1.0</span>))</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">if</span> require_shape <span class="kw">is</span> <span class="va">None</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">else</span> require_shape</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    )</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    first_front: <span class="bu">float</span> <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    windows <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    eligible <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    last: CentralFilmWindow <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    last_time: <span class="bu">float</span> <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">for</span> sample <span class="kw">in</span> samples:</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">if</span> first_front <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            first_front <span class="op">=</span> sample.front</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        eligible_now <span class="op">=</span> sample.time <span class="op">&gt;=</span> t_ramp <span class="kw">and</span> sample.front <span class="op">&gt;=</span> first_front <span class="op">+</span> burn</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">if</span> <span class="kw">not</span> eligible_now:</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            <span class="cf">continue</span></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        eligible <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">if</span> central_film_observer_push(observer, _measurement(sample), window):</span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            windows <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            last <span class="op">=</span> CentralFilmWindow(<span class="op">**</span>window.__dict__)</span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            last_time <span class="op">=</span> sample.time</span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    film_converged <span class="op">=</span> observer.hold_count <span class="op">&gt;=</span> config.hold_windows</span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    shape_converged <span class="op">=</span> observer.shape_hold_count <span class="op">&gt;=</span> config.hold_windows</span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    success <span class="op">=</span> film_converged <span class="kw">and</span> (<span class="kw">not</span> require <span class="kw">or</span> shape_converged)</span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> Acceptance(</span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        film_converged<span class="op">=</span>film_converged,</span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        shape_converged<span class="op">=</span>shape_converged,</span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        success<span class="op">=</span>success,</span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        windows<span class="op">=</span>windows,</span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        last_window<span class="op">=</span>last,</span>
+<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        last_time<span class="op">=</span>last_time,</span>
+<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        samples<span class="op">=</span><span class="bu">len</span>(samples),</span>
+<span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        eligible_samples<span class="op">=</span>eligible,</span>
+<span id="cb9-42"><a href="#cb9-42" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        solver_tol<span class="op">=</span><span class="bu">float</span>(params.get(<span class="st">"solverTol"</span>, math.nan)),</span>
+<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        hold_count<span class="op">=</span>observer.hold_count,</span>
+<span id="cb9-44"><a href="#cb9-44" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        shape_hold_count<span class="op">=</span>observer.shape_hold_count,</span>
+<span id="cb9-45"><a href="#cb9-45" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    )</span>
+<span id="cb9-46"><a href="#cb9-46" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb9-47"><a href="#cb9-47" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb9-48"><a href="#cb9-48" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> discover_logs(case_dir: Path) <span class="op">-&gt;</span> <span class="bu">list</span>[Path]:</span>
+<span id="cb9-49"><a href="#cb9-49" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    logs <span class="op">=</span> <span class="bu">list</span>(case_dir.glob(<span class="st">"c*-log"</span>))</span>
+<span id="cb9-50"><a href="#cb9-50" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> <span class="kw">not</span> logs:</span>
+<span id="cb9-51"><a href="#cb9-51" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">raise</span> <span class="pp">FileNotFoundError</span>(<span class="ss">f"no c*-log in </span><span class="sc">{</span>case_dir<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb9-52"><a href="#cb9-52" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> <span class="bu">sorted</span>(logs, key<span class="op">=</span><span class="kw">lambda</span> path: (_first_sample_time(path), path.as_posix()))</span>
+<span id="cb9-53"><a href="#cb9-53" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb9-54"><a href="#cb9-54" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb9-55"><a href="#cb9-55" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> accept_case(case_dir: Path, extra_logs: Sequence[Path] <span class="op">=</span> ()) <span class="op">-&gt;</span> Acceptance:</span>
+<span id="cb9-56"><a href="#cb9-56" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    params_path <span class="op">=</span> case_dir <span class="op">/</span> <span class="st">"case.params"</span></span>
+<span id="cb9-57"><a href="#cb9-57" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> <span class="kw">not</span> params_path.is_file():</span>
+<span id="cb9-58"><a href="#cb9-58" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">raise</span> <span class="pp">FileNotFoundError</span>(<span class="ss">f"no case.params in </span><span class="sc">{</span>case_dir<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb9-59"><a href="#cb9-59" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    logs <span class="op">=</span> <span class="bu">list</span>(extra_logs) <span class="cf">if</span> extra_logs <span class="cf">else</span> discover_logs(case_dir)</span>
+<span id="cb9-60"><a href="#cb9-60" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> accept_samples(stitch_logs(logs), parse_params(params_path))</span>
+<span id="cb9-61"><a href="#cb9-61" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb9-62"><a href="#cb9-62" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb9-63"><a href="#cb9-63" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> _window_json(window: CentralFilmWindow <span class="op">|</span> <span class="va">None</span>) <span class="op">-&gt;</span> <span class="bu">dict</span>[<span class="bu">str</span>, <span class="bu">float</span> <span class="op">|</span> <span class="bu">int</span> <span class="op">|</span> <span class="bu">bool</span>] <span class="op">|</span> <span class="va">None</span>:</span>
+<span id="cb9-64"><a href="#cb9-64" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> window <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb9-65"><a href="#cb9-65" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">return</span> <span class="va">None</span></span>
+<span id="cb9-66"><a href="#cb9-66" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    payload <span class="op">=</span> {}</span>
+<span id="cb9-67"><a href="#cb9-67" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">for</span> key, value <span class="kw">in</span> window.__dict__.items():</span>
+<span id="cb9-68"><a href="#cb9-68" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">if</span> <span class="bu">isinstance</span>(value, <span class="bu">float</span>) <span class="kw">and</span> <span class="kw">not</span> math.isfinite(value):</span>
+<span id="cb9-69"><a href="#cb9-69" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            payload[key] <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb9-70"><a href="#cb9-70" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">else</span>:</span>
+<span id="cb9-71"><a href="#cb9-71" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            payload[key] <span class="op">=</span> value</span>
+<span id="cb9-72"><a href="#cb9-72" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> payload</span>
+<span id="cb9-73"><a href="#cb9-73" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb9-74"><a href="#cb9-74" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb9-75"><a href="#cb9-75" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> _print_acceptance(label: <span class="bu">str</span>, result: Acceptance, stream: TextIO) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="cb9-76"><a href="#cb9-76" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    window <span class="op">=</span> result.last_window</span>
+<span id="cb9-77"><a href="#cb9-77" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    film <span class="op">=</span> <span class="ss">f"</span><span class="sc">{</span>window<span class="sc">.</span>film<span class="sc">:.6g}</span><span class="ss">"</span> <span class="cf">if</span> window <span class="cf">else</span> <span class="st">"none"</span></span>
+<span id="cb9-78"><a href="#cb9-78" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    speed <span class="op">=</span> <span class="ss">f"</span><span class="sc">{</span>window<span class="sc">.</span>front_speed<span class="sc">:.6g}</span><span class="ss">"</span> <span class="cf">if</span> window <span class="cf">else</span> <span class="st">"none"</span></span>
+<span id="cb9-79"><a href="#cb9-79" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    stream.write(</span>
+<span id="cb9-80"><a href="#cb9-80" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="ss">f"</span><span class="sc">{</span>label<span class="sc">}</span><span class="ss">: success=</span><span class="sc">{</span>result<span class="sc">.</span>success<span class="sc">}</span><span class="ss"> film=</span><span class="sc">{</span>result<span class="sc">.</span>film_converged<span class="sc">}</span><span class="ss"> "</span></span>
+<span id="cb9-81"><a href="#cb9-81" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="ss">f"shape=</span><span class="sc">{</span>result<span class="sc">.</span>shape_converged<span class="sc">}</span><span class="ss"> windows=</span><span class="sc">{</span>result<span class="sc">.</span>windows<span class="sc">}</span><span class="ss"> "</span></span>
+<span id="cb9-82"><a href="#cb9-82" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="ss">f"holds=</span><span class="sc">{</span>result<span class="sc">.</span>hold_count<span class="sc">}</span><span class="ss">/</span><span class="sc">{</span>result<span class="sc">.</span>shape_hold_count<span class="sc">}</span><span class="ss"> "</span></span>
+<span id="cb9-83"><a href="#cb9-83" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="ss">f"t=</span><span class="sc">{</span>result<span class="sc">.</span>last_time<span class="sc">}</span><span class="ss"> b=</span><span class="sc">{</span>film<span class="sc">}</span><span class="ss"> Ca_b=</span><span class="sc">{</span>speed<span class="sc">}</span><span class="ss"> "</span></span>
+<span id="cb9-84"><a href="#cb9-84" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="ss">f"solverTol=</span><span class="sc">{</span>result<span class="sc">.</span>solver_tol<span class="sc">:.6g}</span><span class="ch">\n</span><span class="ss">"</span></span>
+<span id="cb9-85"><a href="#cb9-85" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    )</span>
+<span id="cb9-86"><a href="#cb9-86" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb9-87"><a href="#cb9-87" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb9-88"><a href="#cb9-88" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> build_parser() <span class="op">-&gt;</span> argparse.ArgumentParser:</span>
+<span id="cb9-89"><a href="#cb9-89" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    parser <span class="op">=</span> argparse.ArgumentParser(</span>
+<span id="cb9-90"><a href="#cb9-90" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        description<span class="op">=</span><span class="st">"Replay central-film windows from case logs without resetting on restart."</span></span>
+<span id="cb9-91"><a href="#cb9-91" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    )</span>
+<span id="cb9-92"><a href="#cb9-92" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    parser.add_argument(<span class="st">"case_dirs"</span>, nargs<span class="op">=</span><span class="st">"*"</span>, <span class="bu">type</span><span class="op">=</span>Path)</span>
+<span id="cb9-93"><a href="#cb9-93" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    parser.add_argument(</span>
+<span id="cb9-94"><a href="#cb9-94" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="st">"--logs"</span>,</span>
+<span id="cb9-95"><a href="#cb9-95" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        nargs<span class="op">=</span><span class="st">"+"</span>,</span>
+<span id="cb9-96"><a href="#cb9-96" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="bu">type</span><span class="op">=</span>Path,</span>
+<span id="cb9-97"><a href="#cb9-97" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="bu">help</span><span class="op">=</span><span class="st">"explicit log files, stitched in this order"</span>,</span>
+<span id="cb9-98"><a href="#cb9-98" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    )</span>
+<span id="cb9-99"><a href="#cb9-99" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    parser.add_argument(<span class="st">"--params"</span>, <span class="bu">type</span><span class="op">=</span>Path, <span class="bu">help</span><span class="op">=</span><span class="st">"case.params when using --logs"</span>)</span>
+<span id="cb9-100"><a href="#cb9-100" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    parser.add_argument(<span class="st">"--json"</span>, action<span class="op">=</span><span class="st">"store_true"</span>)</span>
+<span id="cb9-101"><a href="#cb9-101" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> parser</span>
+<span id="cb9-102"><a href="#cb9-102" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb9-103"><a href="#cb9-103" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb9-104"><a href="#cb9-104" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="kw">def</span> main(argv: Sequence[<span class="bu">str</span>] <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> <span class="va">None</span>) <span class="op">-&gt;</span> <span class="bu">int</span>:</span>
+<span id="cb9-105"><a href="#cb9-105" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    parser <span class="op">=</span> build_parser()</span>
+<span id="cb9-106"><a href="#cb9-106" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    args <span class="op">=</span> parser.parse_args(argv)</span>
+<span id="cb9-107"><a href="#cb9-107" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    reports: <span class="bu">list</span>[<span class="bu">dict</span>[<span class="bu">str</span>, <span class="bu">object</span>]] <span class="op">=</span> []</span>
+<span id="cb9-108"><a href="#cb9-108" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> args.logs:</span>
+<span id="cb9-109"><a href="#cb9-109" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">if</span> args.params <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb9-110"><a href="#cb9-110" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            parser.error(<span class="st">"--logs requires --params"</span>)</span>
+<span id="cb9-111"><a href="#cb9-111" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        result <span class="op">=</span> accept_samples(stitch_logs(args.logs), parse_params(args.params))</span>
+<span id="cb9-112"><a href="#cb9-112" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        reports.append({<span class="st">"label"</span>: <span class="st">"stitched"</span>, <span class="st">"result"</span>: result})</span>
+<span id="cb9-113"><a href="#cb9-113" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">if</span> <span class="kw">not</span> args.json:</span>
+<span id="cb9-114"><a href="#cb9-114" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            _print_acceptance(<span class="st">"stitched"</span>, result, sys.stdout)</span>
+<span id="cb9-115"><a href="#cb9-115" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">elif</span> <span class="kw">not</span> args.case_dirs:</span>
+<span id="cb9-116"><a href="#cb9-116" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        parser.error(<span class="st">"supply case directories or --logs"</span>)</span>
+<span id="cb9-117"><a href="#cb9-117" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">else</span>:</span>
+<span id="cb9-118"><a href="#cb9-118" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="cf">for</span> case_dir <span class="kw">in</span> args.case_dirs:</span>
+<span id="cb9-119"><a href="#cb9-119" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            result <span class="op">=</span> accept_case(case_dir)</span>
+<span id="cb9-120"><a href="#cb9-120" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            reports.append({<span class="st">"label"</span>: <span class="bu">str</span>(case_dir), <span class="st">"result"</span>: result})</span>
+<span id="cb9-121"><a href="#cb9-121" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            <span class="cf">if</span> <span class="kw">not</span> args.json:</span>
+<span id="cb9-122"><a href="#cb9-122" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                _print_acceptance(<span class="bu">str</span>(case_dir), result, sys.stdout)</span>
+<span id="cb9-123"><a href="#cb9-123" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">if</span> args.json:</span>
+<span id="cb9-124"><a href="#cb9-124" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        payload <span class="op">=</span> [</span>
+<span id="cb9-125"><a href="#cb9-125" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            {</span>
+<span id="cb9-126"><a href="#cb9-126" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                <span class="st">"label"</span>: item[<span class="st">"label"</span>],</span>
+<span id="cb9-127"><a href="#cb9-127" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                <span class="st">"success"</span>: item[<span class="st">"result"</span>].success,</span>
+<span id="cb9-128"><a href="#cb9-128" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                <span class="st">"film_converged"</span>: item[<span class="st">"result"</span>].film_converged,</span>
+<span id="cb9-129"><a href="#cb9-129" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                <span class="st">"shape_converged"</span>: item[<span class="st">"result"</span>].shape_converged,</span>
+<span id="cb9-130"><a href="#cb9-130" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                <span class="st">"windows"</span>: item[<span class="st">"result"</span>].windows,</span>
+<span id="cb9-131"><a href="#cb9-131" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                <span class="st">"hold_count"</span>: item[<span class="st">"result"</span>].hold_count,</span>
+<span id="cb9-132"><a href="#cb9-132" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                <span class="st">"shape_hold_count"</span>: item[<span class="st">"result"</span>].shape_hold_count,</span>
+<span id="cb9-133"><a href="#cb9-133" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                <span class="st">"last_time"</span>: item[<span class="st">"result"</span>].last_time,</span>
+<span id="cb9-134"><a href="#cb9-134" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                <span class="st">"samples"</span>: item[<span class="st">"result"</span>].samples,</span>
+<span id="cb9-135"><a href="#cb9-135" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                <span class="st">"eligible_samples"</span>: item[<span class="st">"result"</span>].eligible_samples,</span>
+<span id="cb9-136"><a href="#cb9-136" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                <span class="st">"solverTol"</span>: (</span>
+<span id="cb9-137"><a href="#cb9-137" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                    item[<span class="st">"result"</span>].solver_tol</span>
+<span id="cb9-138"><a href="#cb9-138" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                    <span class="cf">if</span> math.isfinite(item[<span class="st">"result"</span>].solver_tol)</span>
+<span id="cb9-139"><a href="#cb9-139" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                    <span class="cf">else</span> <span class="va">None</span></span>
+<span id="cb9-140"><a href="#cb9-140" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                ),</span>
+<span id="cb9-141"><a href="#cb9-141" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>                <span class="st">"last_window"</span>: _window_json(item[<span class="st">"result"</span>].last_window),</span>
+<span id="cb9-142"><a href="#cb9-142" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            }</span>
+<span id="cb9-143"><a href="#cb9-143" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>            <span class="cf">for</span> item <span class="kw">in</span> reports</span>
+<span id="cb9-144"><a href="#cb9-144" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        ]</span>
+<span id="cb9-145"><a href="#cb9-145" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>        <span class="bu">print</span>(json.dumps(payload, indent<span class="op">=</span><span class="dv">2</span>))</span>
+<span id="cb9-146"><a href="#cb9-146" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">return</span> <span class="dv">0</span> <span class="cf">if</span> <span class="bu">all</span>(item[<span class="st">"result"</span>].success <span class="cf">for</span> item <span class="kw">in</span> reports) <span class="cf">else</span> <span class="dv">1</span></span>
+<span id="cb9-147"><a href="#cb9-147" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb9-148"><a href="#cb9-148" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb9-149"><a href="#cb9-149" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
+<span id="cb9-150"><a href="#cb9-150" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>    <span class="cf">raise</span> <span class="pp">SystemExit</span>(main())</span></code></pre></div></div>
+
+            </div>
+        </main>
+
+        <footer class="site-footer">
+            <div class="footer-left">
+              <a href="https://basilisk.fr/sandbox/vatsal/" target="_blank" rel="noopener noreferrer">
+                <img src="../assets/logos/logoBasilisk_TransparentBackground.png" alt="Basilisk C" class="footer-logo">
+              </a>
+              <a href="https://pof.tnw.utwente.nl/" target="_blank" rel="noopener noreferrer">
+                <img src="../assets/logos/LogoPof_transparent_white.png" alt="Physics of Fluids" class="footer-logo pof-logo">
+              </a>
+              <a href="https://www.utwente.nl/" target="_blank" rel="noopener noreferrer">
+                <img src="../assets/logos/UT_Logo_2400_Sta_White_EN.png" alt="University of Twente" class="footer-logo">
+              </a>
+              <a href="https://www.vatsalsanjay.com/" target="_blank" rel="noopener noreferrer">
+                <img src="../assets/logos/Logo_Vatsal_v3_OutLine.png" alt="Vatsal Sanjay" class="footer-logo">
+              </a>
+            </div>
+            <div class="footer-center">
+              <p class="copyright-text">
+                &copy; Copyright<br>
+                CoMPhy Lab 2025
+              </p>
+            </div>
+            <div class="footer-right">
+              <!-- NOTE: Social media links below are organization-specific. Customize for your organization. -->
+              <a href="https://scholar.google.com/citations?user=tHb_qZoAAAAJ&hl=en" target="_blank" rel="noopener noreferrer" aria-label="Google Scholar Profile">
+                <i class="ai ai-google-scholar" style="font-size: 2.5em; color: white;"></i>
+              </a>
+              <a href="https://github.com/comphy-lab" target="_blank" rel="noopener noreferrer" aria-label="GitHub Organization">
+                <i class="fa-brands fa-github" style="font-size: 2.5em; color: white;"></i>
+              </a>
+              <a href="https://www.youtube.com/@CoMPhyLab" target="_blank" rel="noopener noreferrer" aria-label="YouTube Channel">
+                <i class="fa-brands fa-youtube" style="font-size: 2.5em; color: white;"></i>
+              </a>
+              <a href="https://x.com/VatsalSanjay" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter) Profile">
+                <i class="fa-brands fa-x-twitter" style="font-size: 2.5em; color: white;"></i>
+              </a>
+              <a href="https://bsky.app/profile/comphy-lab.org" target="_blank" rel="noopener noreferrer" aria-label="Bluesky Profile">
+                <i class="fa-brands fa-bluesky" style="font-size: 2.5em; color: white;"></i>
+              </a>
+              <a href="https://github.com/comphy-lab/bretherton-drops-bubbles/edit/main/postProcess/central_film.py" class="edit-link" aria-label="Edit this page on GitHub">
+                <i class="fa-brands fa-github"></i> Edit this page
+              </a>
+            </div>
+          </footer>
+    </div>  
+
+    <!-- Command Palette -->
+    <div id="simple-command-palette" class="simple-command-palette" style="display: none;">
+        <div class="simple-command-palette-backdrop"></div>
+        <div class="simple-command-palette-modal">
+            <input type="text" id="command-palette-input" placeholder="Type a command..." autocomplete="off">
+            <div id="command-palette-results" class="command-palette-results"></div>
+            <div class="command-palette-footer">
+                <span class="command-palette-footer-item"><kbd>↑</kbd> <kbd>↓</kbd> to navigate</span>
+                <span class="command-palette-footer-item"><kbd>enter</kbd> to select</span>
+                <span class="command-palette-footer-item"><kbd>esc</kbd> to close</span>
+            </div>
+        </div>
+    </div>
+
+
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', function() {
+    // Add copy button to each code block container
+    const codeBlocks = document.querySelectorAll('.code-block-container pre');
+    codeBlocks.forEach(function(codeBlock, index) {
+        // Create button element
+        const button = document.createElement('button');
+        button.className = 'copy-button';
+        button.textContent = 'Copy';
+        button.setAttribute('aria-label', 'Copy code to clipboard');
+        button.setAttribute('data-copy-state', 'copy');
+        
+        // Get the code block container (parent of the pre)
+        const container = codeBlock.parentNode;
+        
+        // Add the button to the container
+        container.appendChild(button);
+        
+        // Set up click event
+        button.addEventListener('click', async function() {
+            const codeText = codeBlock.textContent;
+            
+            try {
+                // Try to use the modern clipboard API first
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(codeText);
+                    updateButtonState(button, 'success');
+                } else {
+                    // Fall back to the deprecated execCommand method
+                    const textarea = document.createElement('textarea');
+                    textarea.value = codeText;
+                    textarea.style.position = 'fixed';  // Prevent scrolling to the bottom
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    
+                    const successful = document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                    
+                    if (successful) {
+                        updateButtonState(button, 'success');
+                    } else {
+                        updateButtonState(button, 'error');
+                    }
+                }
+            } catch (err) {
+                console.error('Copy failed:', err);
+                updateButtonState(button, 'error');
+            }
+        });
+    });
+    
+    // Function to update button state
+    function updateButtonState(button, state) {
+        if (state === 'success') {
+            button.textContent = 'Copied!';
+            button.classList.add('copied');
+        } else if (state === 'error') {
+            button.textContent = 'Error!';
+            button.classList.add('error');
+        }
+        
+        // Reset button state after 2 seconds
+        setTimeout(function() {
+            button.textContent = 'Copy';
+            button.classList.remove('copied', 'error');
+        }, 2000);
+    }
+});
+</script>
+        </body>
+</html>

@@ -41,6 +41,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://comphy-lab.org/bretherton-drops-bubbles/postProcess/central_film.py.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://comphy-lab.org/bretherton-drops-bubbles/postProcess/getData.c.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -132,6 +137,11 @@
   </url>
   <url>
     <loc>https://comphy-lab.org/bretherton-drops-bubbles/testCases/smoke.params.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://comphy-lab.org/bretherton-drops-bubbles/testCases/test_central_film_observer.py.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>

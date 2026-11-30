@@ -202,7 +202,7 @@
   </style>
 
   <!-- Critical Meta Tags -->
-  <meta name="description" content="set -euo pipefail SCRIPTDIR='\$(cd '\$(dirname '\${BASHSOURCE[0]}')' && pwd)' WORKDIR='\$(mktemp -d '\${TMPDIR:-/tmp}/bretherton-central-film-XXXXXXXX')' tra...">
+  <meta name="description" content="set -euo pipefail SCRIPTDIR=&#x27;\$(cd &#x27;\$(dirname &#x27;\${BASHSOURCE[0]}&#x27;)&#x27; &amp;&amp; pwd)&#x27; WORKDIR=&#x27;\$(mktemp -d &#x27;\${TMPDIR:-/tmp}/bretherton-central-film-XXXXXXXX&#x27;)&#x27; tra...">
   <meta name="author" content="CoMPhy Lab">
   <meta name="robots" content="index, follow">
   <meta name="keywords" content="runcentralfilmtests">
@@ -340,6 +340,7 @@
           }, 100); // Short delay to ensure DOM is ready
       });
   </script>
+  <meta name="comphy-docs-sanitiser" content="1">
 </head>
 <body id="top">
 <script>
@@ -435,25 +436,25 @@ window.baseDomain = "https://comphy-lab.org/bretherton-drops-bubbles";
                     </a>
                 </div>
                 
-                <h1
-                id="runcentralfilmtests.sh">runCentralFilmTests.sh</h1>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/bin/bash</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Unit tests for the solver-independent central-film observation contract.</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="bu">set</span> <span class="at">-euo</span> pipefail</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="va">SCRIPT_DIR</span><span class="op">=</span><span class="st">&quot;</span><span class="dt">\$</span><span class="st">(cd &quot;</span><span class="dt">\$</span><span class="kw">(</span><span class="fu">dirname</span> <span class="st">&quot;</span><span class="dt">\$</span><span class="st">{BASH_SOURCE[0]}&quot;</span><span class="kw">)</span><span class="st">&quot; &amp;&amp; pwd)&quot;</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="va">WORK_DIR</span><span class="op">=</span><span class="st">&quot;</span><span class="dt">\$</span><span class="st">(mktemp -d &quot;</span><span class="dt">\$</span>{TMPDIR:-/tmp}/bretherton-central-film-XXXXXXXX<span class="st">&quot;)&quot;</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="bu">trap</span> <span class="st">&#39;rm -rf -- &quot;\${WORK_DIR}&quot;&#39;</span> EXIT</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="va">CC_BIN</span><span class="op">=</span><span class="st">&quot;</span><span class="dt">\$</span><span class="st">{CC:-cc}&quot;</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;</span><span class="dt">\$</span><span class="st">{CC_BIN}&quot;</span> <span class="dt">\</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">-std</span><span class="op">=</span>c99 <span class="at">-Wall</span> <span class="at">-Wextra</span> <span class="at">-Werror</span> <span class="at">-pedantic</span> <span class="dt">\</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;</span><span class="dt">\$</span><span class="st">{SCRIPT_DIR}/centralFilmObserver.c&quot;</span> <span class="at">-lm</span> <span class="dt">\</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">-o</span> <span class="st">&quot;</span><span class="dt">\$</span><span class="st">{WORK_DIR}/centralFilmObserver&quot;</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;</span><span class="dt">\$</span><span class="st">{WORK_DIR}/centralFilmObserver&quot;</span></span></code></pre></div></div>
+                <h1 id="runcentralfilmtests.sh">runCentralFilmTests.sh</h1>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co">#!/bin/bash</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Unit tests for the solver-independent central-film observation contract.</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="bu">set</span> <span class="at">-euo</span> pipefail</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="va">SCRIPT_DIR</span><span class="op">=</span><span class="st">"</span><span class="dt">\$</span><span class="st">(cd "</span><span class="dt">\$</span><span class="kw">(</span><span class="fu">dirname</span> <span class="st">"</span><span class="dt">\$</span><span class="st">{BASH_SOURCE[0]}"</span><span class="kw">)</span><span class="st">" &amp;&amp; pwd)"</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="va">WORK_DIR</span><span class="op">=</span><span class="st">"</span><span class="dt">\$</span><span class="st">(mktemp -d "</span><span class="dt">\$</span>{TMPDIR:-/tmp}/bretherton-central-film-XXXXXXXX<span class="st">")"</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="bu">trap</span> <span class="st">'rm -rf -- "\${WORK_DIR}"'</span> EXIT</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="va">CC_BIN</span><span class="op">=</span><span class="st">"</span><span class="dt">\$</span><span class="st">{CC:-cc}"</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="st">"</span><span class="dt">\$</span><span class="st">{CC_BIN}"</span> <span class="dt">\</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">-std</span><span class="op">=</span>c99 <span class="at">-Wall</span> <span class="at">-Wextra</span> <span class="at">-Werror</span> <span class="at">-pedantic</span> <span class="dt">\</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="st">"</span><span class="dt">\$</span><span class="st">{SCRIPT_DIR}/centralFilmObserver.c"</span> <span class="at">-lm</span> <span class="dt">\</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">-o</span> <span class="st">"</span><span class="dt">\$</span><span class="st">{WORK_DIR}/centralFilmObserver"</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="st">"</span><span class="dt">\$</span><span class="st">{WORK_DIR}/centralFilmObserver"</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">python3</span> <span class="st">"</span><span class="dt">\$</span><span class="st">{SCRIPT_DIR}/test_central_film_observer.py"</span></span></code></pre></div></div>
+
             </div>
         </main>
 

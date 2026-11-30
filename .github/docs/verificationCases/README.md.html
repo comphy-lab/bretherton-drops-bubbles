@@ -340,6 +340,7 @@
           }, 100); // Short delay to ensure DOM is ready
       });
   </script>
+  <meta name="comphy-docs-sanitiser" content="1">
 </head>
 <body id="top">
 <script>
@@ -436,72 +437,65 @@ window.baseDomain = "https://comphy-lab.org/bretherton-drops-bubbles";
                 </div>
                 
                 <h1 id="verification-cases">Verification cases</h1>
-                <p>These programs compare the implemented model with
-                analytical solutions or exact geometric integrals.
-                Experimental film-thickness comparisons belong in <a
-                href="https://github.com/comphy-lab/bretherton-drops-bubbles/tree/main/docs/Newtonian-Validation">the Newtonian
-                validation report</a>.</p>
-                <table>
-                <colgroup>
-                <col style="width: 50%" />
-                <col style="width: 50%" />
-                </colgroup>
-                <thead>
-                <tr>
-                <th>Case</th>
-                <th>Check</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr>
-                <td><code>embedAxiVofAdvection.c</code></td>
-                <td>Prescribed axisymmetric interface advection</td>
-                </tr>
-                <tr>
-                <td><code>laplaceEmbedTube.c</code></td>
-                <td>Young–Laplace pressure jump on a sequence of uniform
-                grids</td>
-                </tr>
-                <tr>
-                <td><code>laplaceEmbedTubeAdapt.c</code></td>
-                <td>Young–Laplace pressure jump and coupling checks on
-                an adaptive grid</td>
-                </tr>
-                <tr>
-                <td><code>staticFilmTube.c</code></td>
-                <td>Static interface near the wall, with density and
-                viscosity contrasts</td>
-                </tr>
-                <tr>
-                <td><code>tubeGeometry.c</code></td>
-                <td>Exact tube volume, axial area and constant-flow flux
-                residual through repeated adaptation</td>
-                </tr>
-                </tbody>
-                </table>
-                <p>Use the project-local Basilisk installation
-                configured by <code>.project_config</code>. From the
-                repository root:</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> runTests.sh</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> runTests.sh <span class="at">--verification</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> verificationCases/runVerification.sh verificationCases/tubeGeometry.c</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="va">VERIFICATION_THREADS</span><span class="op">=</span>16 <span class="fu">bash</span> runTests.sh</span></code></pre></div></div>
-                <p>Builds and diagnostic output are written to ignored
-                <code>build-&lt;case&gt;/</code> directories. Each
-                verification program returns nonzero on failure and
-                prints a bare <code>PASS</code> or <code>FAIL</code>
-                line. Record the toolchain and thread count when
-                retaining results.</p>
-                <p>The driver also builds
-                <code>laplaceEmbedTubeAdapt.c</code> with
-                <code>-DSKIP_EMBED_GUARDS</code>. This negative control
-                uses active-cell metric initialisation without the
-                complete stored-tree tube reconstruction, then omits the
-                post-adaptation sync and cleanup calls. It must fail a
-                consistency probe. It tests the combined compatibility
-                pathway rather than isolating the contribution of each
-                call.</p>
+<p>These programs compare the implemented model with analytical
+solutions or exact geometric integrals. Experimental film-thickness
+comparisons belong in <a href="https://github.com/comphy-lab/bretherton-drops-bubbles/tree/main/docs/Newtonian-Validation" rel="noopener noreferrer">the
+Newtonian validation report</a>.</p>
+<table>
+<colgroup>
+<col style="width:50%">
+<col style="width:50%">
+</colgroup>
+<thead>
+<tr>
+<th>Case</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>embedAxiVofAdvection.c</code></td>
+<td>Prescribed axisymmetric interface advection</td>
+</tr>
+<tr>
+<td><code>laplaceEmbedTube.c</code></td>
+<td>Young–Laplace pressure jump on a sequence of uniform grids</td>
+</tr>
+<tr>
+<td><code>laplaceEmbedTubeAdapt.c</code></td>
+<td>Young–Laplace pressure jump and coupling checks on an adaptive
+grid</td>
+</tr>
+<tr>
+<td><code>staticFilmTube.c</code></td>
+<td>Static interface near the wall, with density and viscosity
+contrasts</td>
+</tr>
+<tr>
+<td><code>tubeGeometry.c</code></td>
+<td>Exact tube volume, axial area and constant-flow flux residual
+through repeated adaptation</td>
+</tr>
+</tbody>
+</table>
+<p>Use the project-local Basilisk installation configured by
+<code>.project_config</code>. From the repository root:</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="fu">bash</span> runTests.sh</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="fu">bash</span> runTests.sh <span class="at">--verification</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="fu">bash</span> verificationCases/runVerification.sh verificationCases/tubeGeometry.c</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="va">VERIFICATION_THREADS</span><span class="op">=</span>16 <span class="fu">bash</span> runTests.sh</span></code></pre></div></div>
+<p>Builds and diagnostic output are written to ignored
+<code>build-&lt;case&gt;/</code> directories. Each verification program
+returns nonzero on failure and prints a bare <code>PASS</code> or
+<code>FAIL</code> line. Record the toolchain and thread count when
+retaining results.</p>
+<p>The driver also builds <code>laplaceEmbedTubeAdapt.c</code> with
+<code>-DSKIP_EMBED_GUARDS</code>. This negative control uses active-cell
+metric initialisation without the complete stored-tree tube
+reconstruction, then omits the post-adaptation sync and cleanup calls.
+It must fail a consistency probe. It tests the combined compatibility
+pathway rather than isolating the contribution of each call.</p>
+
             </div>
         </main>
 

@@ -340,6 +340,7 @@
           }, 100); // Short delay to ensure DOM is ready
       });
   </script>
+  <meta name="comphy-docs-sanitiser" content="1">
 </head>
 <body id="top">
 <script>
@@ -436,102 +437,90 @@ window.baseDomain = "https://comphy-lab.org/bretherton-drops-bubbles";
                 </div>
                 
                 <h1 id="execution-checks">Execution checks</h1>
-                <p>This directory holds observer unit tests, a serial
-                smoke test and a serial/MPI integration check.</p>
-                <p>The serial smoke test checks that
-                <code>simulationCases/bretherton.c</code> compiles and
-                integrates a few dozen time steps at coarse resolution
-                without producing a truncated log or blowing up. It
-                compares against <strong>nothing</strong>, so it
-                supports no claim about the discretisation or about the
-                physics. Its value is that it fails loudly and in
-                seconds when a change breaks the build or the parameter
-                path.</p>
-                <table>
-                <colgroup>
-                <col style="width: 50%" />
-                <col style="width: 50%" />
-                </colgroup>
-                <thead>
-                <tr>
-                <th>File</th>
-                <th>Role</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr>
-                <td><code>smoke.params</code></td>
-                <td>coarse, short-run parameters
-                (<code>MAXlevel = 9</code>,
-                <code>tmax = 0.05</code>)</td>
-                </tr>
-                <tr>
-                <td><code>runSmokeTests.sh</code></td>
-                <td>builds and runs the case, then checks the log</td>
-                </tr>
-                <tr>
-                <td><code>runParallelSmokeTests.py</code></td>
-                <td>compares serial and two-rank MPI runs and
-                restarts</td>
-                </tr>
-                <tr>
-                <td><code>centralFilmObserver.c</code></td>
-                <td>tests convergence windows, quality gates and history
-                resets</td>
-                </tr>
-                <tr>
-                <td><code>runCentralFilmTests.sh</code></td>
-                <td>compiles and runs the observer tests with a C99
-                compiler</td>
-                </tr>
-                <tr>
-                <td><code>regridTube.c</code></td>
-                <td>measures transfer and projection changes when
-                refining a saved tube state</td>
-                </tr>
-                </tbody>
-                </table>
-                <p>Cases that compare against an exact solution live in
-                <a
-                href="../verificationCases/"><code>../verificationCases/</code></a>
-                and are driven by
-                <code>../verificationCases/runVerification.sh</code>.
-                The campaign that compares against independent
-                experimental data — Taylor (1961) and Aussillous &amp;
-                Quéré (2000) — is configured by
-                <code>sweep.params</code> and
-                <code>sweep-drop.params</code> at the repository root
-                and is meant for production hardware. Those three
-                evidence sources support three different claims and are
-                deliberately kept apart.</p>
-                <h2 id="running">Running</h2>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> testCases/runSmokeTests.sh   <span class="co"># this directory only</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> runTests.sh <span class="at">--unit</span>          <span class="co"># observer tests without Basilisk</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> runTests.sh                 <span class="co"># observer, verification and smoke tests</span></span></code></pre></div></div>
-                <p>The build goes to <code>simulationCases/9999/</code>,
-                which is gitignored.</p>
-                <p>The parallel integration check needs Linux with
-                Python pidfd support, <code>qcc</code>,
-                <code>mpicc</code>, and an Open MPI rankfile naming two
-                allocated cores. It builds serial and MPI modes once,
-                compares short fresh and restarted runs, checks their
-                logs and snapshots, and exercises collective early
-                termination. It also compares refined restarts and
-                checks that rejecting a changed domain length leaves the
-                seed checkpoint intact. Short runs must report the
-                expected incomplete terminal condition; a nonzero exit
-                alone does not pass. Run it only inside the
-                corresponding reserved CPU set with a healthy MPI
-                toolchain:</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> testCases/runParallelSmokeTests.py <span class="at">--rankfile</span> /absolute/path/to/rankfile <span class="dt">\</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--work-root</span> /absolute/path/to/empty-test-directory</span></code></pre></div></div>
-                <p>The check retains command logs and stops on failed
-                execution, VOF CFL warnings or disagreement beyond its
-                stated tolerances. It checks parallel execution and
-                restart consistency; performance and mesh convergence
-                require separate tests.</p>
+<p>This directory holds observer unit tests, a serial smoke test and a
+serial/MPI integration check.</p>
+<p>The serial smoke test checks that
+<code>simulationCases/bretherton.c</code> compiles and integrates a few
+dozen time steps at coarse resolution without producing a truncated log
+or blowing up. It compares against <strong>nothing</strong>, so it
+supports no claim about the discretisation or about the physics. Its
+value is that it fails loudly and in seconds when a change breaks the
+build or the parameter path.</p>
+<table>
+<colgroup>
+<col style="width:50%">
+<col style="width:50%">
+</colgroup>
+<thead>
+<tr>
+<th>File</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>smoke.params</code></td>
+<td>coarse, short-run parameters (<code>MAXlevel = 9</code>,
+<code>tmax = 0.05</code>)</td>
+</tr>
+<tr>
+<td><code>runSmokeTests.sh</code></td>
+<td>builds and runs the case, then checks the log</td>
+</tr>
+<tr>
+<td><code>runParallelSmokeTests.py</code></td>
+<td>compares serial and two-rank MPI runs and restarts</td>
+</tr>
+<tr>
+<td><code>centralFilmObserver.c</code></td>
+<td>tests convergence windows, quality gates and history resets</td>
+</tr>
+<tr>
+<td><code>test_central_film_observer.py</code></td>
+<td>same observer contract in Python, plus log stitching across a
+restart</td>
+</tr>
+<tr>
+<td><code>runCentralFilmTests.sh</code></td>
+<td>compiles the C tests and runs the Python log-acceptance tests</td>
+</tr>
+<tr>
+<td><code>regridTube.c</code></td>
+<td>measures transfer and projection changes when refining a saved tube
+state</td>
+</tr>
+</tbody>
+</table>
+<p>Cases that compare against an exact solution live in <a href="../verificationCases/" rel="noopener noreferrer"><code>../verificationCases/</code></a> and
+are driven by <code>../verificationCases/runVerification.sh</code>. The
+campaign that compares against independent experimental data — Taylor
+(1961) and Aussillous &amp; Quéré (2000) — is configured by
+<code>sweep.params</code> and <code>sweep-drop.params</code> at the
+repository root and is meant for production hardware. Those three
+evidence sources support three different claims and are deliberately
+kept apart.</p>
+<h2 id="running">Running</h2>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="fu">bash</span> testCases/runSmokeTests.sh   <span class="co"># this directory only</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="fu">bash</span> runTests.sh <span class="at">--unit</span>          <span class="co"># C observer tests and Python log stitching, without Basilisk</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="fu">bash</span> runTests.sh                 <span class="co"># observer, verification and smoke tests</span></span></code></pre></div></div>
+<p>The build goes to <code>simulationCases/9999/</code>, which is
+gitignored.</p>
+<p>The parallel integration check needs Linux with Python pidfd support,
+<code>qcc</code>, <code>mpicc</code>, and an Open MPI rankfile naming
+two allocated cores. It builds serial and MPI modes once, compares short
+fresh and restarted runs, checks their logs and snapshots, and exercises
+collective early termination. It also compares refined restarts and
+checks that rejecting a changed domain length leaves the seed checkpoint
+intact. Short runs must report the expected incomplete terminal
+condition; a nonzero exit alone does not pass. Run it only inside the
+corresponding reserved CPU set with a healthy MPI toolchain:</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="ex">python3</span> testCases/runParallelSmokeTests.py <span class="at">--rankfile</span> /absolute/path/to/rankfile <span class="dt">\</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a>  <span class="at">--work-root</span> /absolute/path/to/empty-test-directory</span></code></pre></div></div>
+<p>The check retains command logs and stops on failed execution, VOF CFL
+warnings or disagreement beyond its stated tolerances. It checks
+parallel execution and restart consistency; performance and mesh
+convergence require separate tests.</p>
+
             </div>
         </main>
 

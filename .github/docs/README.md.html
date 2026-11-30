@@ -340,6 +340,7 @@
           }, 100); // Short delay to ensure DOM is ready
       });
   </script>
+  <meta name="comphy-docs-sanitiser" content="1">
 </head>
 <body id="top">
 <script>
@@ -435,131 +436,102 @@ window.baseDomain = "https://comphy-lab.org/bretherton-drops-bubbles";
                     </a>
                 </div>
                 
-                <h1 id="bretherton-drops-and-bubbles">Bretherton drops
-                and bubbles</h1>
-                <p>Axisymmetric Basilisk solver for a gas bubble or
-                immiscible drop translating through a liquid-filled
-                circular tube. Runtime parameter files control the case;
-                the current validation programme concerns Newtonian
-                bubbles.</p>
-                <p>The scientific report is in
-                <code>docs/Newtonian-Validation/</code>:
-                <code>main.tex</code>, <code>references.bib</code>,
-                figures, compact comparison data and the compiled
-                <code>main.pdf</code>.</p>
-                <h2 id="requirements">Requirements</h2>
-                <ul>
-                <li>A project-local <a
-                href="https://github.com/comphy-lab/basilisk-C">Basilisk
-                C</a> installation; the validation campaign uses
-                <code>v2026-08-30</code>.</li>
-                <li>Bash, a C compiler and <code>qcc</code>. The runners
-                load <code>.project_config</code> when present.</li>
-                <li>OpenMP for <code>--threads N</code>; Python with
-                NumPy for flat-film post-processing.</li>
-                <li>Open MPI (<code>mpicc</code> and
-                <code>mpirun</code>) for <code>--ranks N</code>.</li>
-                </ul>
-                <h2 id="run-a-case-or-sweep">Run a case or sweep</h2>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Compile and run the coarse smoke test.</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> runTests.sh <span class="at">--smoke</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Run a single case with the bubble defaults.</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> runSimulation.sh default.params <span class="at">--threads</span> 4</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># MPI: the rankfile must map ranks to the allocated physical cores.</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> runSimulation.sh default.params <span class="at">--ranks</span> 4 <span class="at">--rankfile</span> /path/to/rankfile</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Inspect the eight-case grid study, then run it.</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> runParameterSweep.sh grid-sensitivity.params <span class="at">--dry-run</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> runParameterSweep.sh grid-sensitivity.params <span class="at">--threads</span> 4 <span class="at">--parallel</span> 2</span></code></pre></div></div>
-                <p><a
-                href="default.params.html"><code>default.params</code></a>
-                defines the physical inputs and numerical controls.
-                <code>Ca</code> is the imposed mean inlet capillary
-                number; the bubble speed is measured from the output. <a
-                href="grid-sensitivity.params.html"><code>grid-sensitivity.params</code></a>
-                repeats the four inlet values at maximum levels 9 and
-                11. The separate <a
-                href="grid-sensitivity-fine.params.html"><code>grid-sensitivity-fine.params</code></a>
-                specifies the level-12 follow-up.</p>
-                <p>Case output defaults to
-                <code>simulationCases/&lt;CaseNo&gt;/</code>. Set
-                <code>OUTPUT_ROOT</code> to a separate run directory for
-                production calculations. Each case contains its
-                parameters, source, executable, diagnostic log,
-                <code>restart</code> dump and
-                <code>intermediate/snapshot-*</code> files. An existing
-                restart resumes that case. Success requires stable
-                deposited central-film measurements and, by default,
-                agreement of the front, rear and centroid speeds.
-                Reaching <code>tmax</code> or the outlet buffer returns
-                an explicit incomplete status with a nonzero exit code.
-                For a refined restart, use a separate case directory
-                containing a copy of the seed dump, set
-                <code>freshFront</code> to its front position, and
-                specify <code>regridBurnR</code>. Changing
-                <code>Ldomain</code> while restoring a dump is rejected;
-                start a fresh case to change the domain length.</p>
-                <p>For a single-node MPI allocation,
-                <code>--pe-list 0,1,2,3</code> can replace the rankfile
-                when those are the allocated Open MPI core indices. Set
-                <code>MPIEXEC</code> to select another launcher
-                executable. <code>--build-only</code> compiles without
-                running; <code>--no-build</code> reuses an executable
-                after checking its source, local headers, Basilisk lock
-                and binary checksums. <code>--openmp --threads 1</code>
-                retains an OpenMP build for one-thread tests.</p>
-                <h2 id="analysis-and-numerical-checks">Analysis and
-                numerical checks</h2>
-                <p><a
-                href="postProcess/bretherton_flat_film.py.html"><code>postProcess/bretherton_flat_film.py</code></a>
-                extracts the flat film and bubble speed from saved
-                interfaces; it uses the compiled <a
-                href="postProcess/getFacets.c.html"><code>getFacets.c</code></a>
-                helper. <a
-                href="postProcess/bretherton_film.py.html"><code>postProcess/bretherton_film.py</code></a>
-                instead reads the minimum film reported in the case log.
-                The validation report explains the difference between
-                these measurements.</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Exact-solution checks followed by the smoke test.</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> runTests.sh</span></code></pre></div></div>
-                <p>The <a
-                href="verificationCases/README.md.html">verification
-                cases</a> state their comparators and tolerances. The <a
-                href="testCases/README.md.html">smoke test</a> checks
-                compilation and short-time execution.</p>
-                <h2 id="source-layout">Source layout</h2>
-                <div class="code-block-container"><pre><code>├── simulationCases/bretherton.c - production solver
+                <h1 id="bretherton-drops-and-bubbles">Bretherton drops and bubbles</h1>
+<p>Axisymmetric Basilisk solver for a gas bubble or immiscible drop
+translating through a liquid-filled circular tube. Runtime parameter
+files control the case; the current validation programme concerns
+Newtonian bubbles.</p>
+<p>The scientific report is in <code>docs/Newtonian-Validation/</code>:
+<code>main.tex</code>, <code>references.bib</code>, figures, compact
+comparison data and the compiled <code>main.pdf</code>.</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>A project-local <a href="https://github.com/comphy-lab/basilisk-C" rel="noopener noreferrer">Basilisk C</a>
+installation; the validation campaign uses
+<code>v2026-08-30</code>.</li>
+<li>Bash, a C compiler and <code>qcc</code>. The runners load
+<code>.project_config</code> when present.</li>
+<li>OpenMP for <code>--threads N</code>; Python with NumPy for flat-film
+post-processing.</li>
+<li>Open MPI (<code>mpicc</code> and <code>mpirun</code>) for
+<code>--ranks N</code>.</li>
+</ul>
+<h2 id="run-a-case-or-sweep">Run a case or sweep</h2>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Compile and run the coarse smoke test.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="fu">bash</span> runTests.sh <span class="at">--smoke</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Run a single case with the bubble defaults.</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="fu">bash</span> runSimulation.sh default.params <span class="at">--threads</span> 4</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># MPI: the rankfile must map ranks to the allocated physical cores.</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="fu">bash</span> runSimulation.sh default.params <span class="at">--ranks</span> 4 <span class="at">--rankfile</span> /path/to/rankfile</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Inspect the eight-case grid study, then run it.</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="fu">bash</span> runParameterSweep.sh grid-sensitivity.params <span class="at">--dry-run</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="fu">bash</span> runParameterSweep.sh grid-sensitivity.params <span class="at">--threads</span> 4 <span class="at">--parallel</span> 2</span></code></pre></div></div>
+<p><a href="default.params.html" rel="noopener noreferrer"><code>default.params</code></a> defines the
+physical inputs and numerical controls. <code>Ca</code> is the imposed
+mean inlet capillary number; the bubble speed is measured from the
+output. <a href="grid-sensitivity.params.html" rel="noopener noreferrer"><code>grid-sensitivity.params</code></a>
+repeats the four inlet values at maximum levels 9 and 11. The separate
+<a href="grid-sensitivity-fine.params.html" rel="noopener noreferrer"><code>grid-sensitivity-fine.params</code></a>
+specifies the level-12 follow-up.</p>
+<p>Case output defaults to <code>simulationCases/&lt;CaseNo&gt;/</code>.
+Set <code>OUTPUT_ROOT</code> to a separate run directory for production
+calculations. Each case contains its parameters, source, executable,
+diagnostic log, <code>restart</code> dump and
+<code>intermediate/snapshot-*</code> files. An existing restart resumes
+that case. Success requires stable deposited central-film measurements
+and, by default, agreement of the front, rear and centroid speeds.
+Reaching <code>tmax</code> or the outlet buffer returns an explicit
+incomplete status with a nonzero exit code. For a refined restart, use a
+separate case directory containing a copy of the seed dump, set
+<code>freshFront</code> to its front position, and specify
+<code>regridBurnR</code>. Changing <code>Ldomain</code> while restoring
+a dump is rejected; start a fresh case to change the domain length.</p>
+<p>For a single-node MPI allocation, <code>--pe-list 0,1,2,3</code> can
+replace the rankfile when those are the allocated Open MPI core indices.
+Set <code>MPIEXEC</code> to select another launcher executable.
+<code>--build-only</code> compiles without running;
+<code>--no-build</code> reuses an executable after checking its source,
+local headers, Basilisk lock and binary checksums.
+<code>--openmp --threads 1</code> retains an OpenMP build for one-thread
+tests.</p>
+<h2 id="analysis-and-numerical-checks">Analysis and numerical
+checks</h2>
+<p><a href="postProcess/bretherton_flat_film.py.html" rel="noopener noreferrer"><code>postProcess/bretherton_flat_film.py</code></a>
+extracts the flat film and bubble speed from saved interfaces; it uses
+the compiled <a href="postProcess/getFacets.c.html" rel="noopener noreferrer"><code>getFacets.c</code></a> helper. <a href="postProcess/bretherton_film.py.html" rel="noopener noreferrer"><code>postProcess/bretherton_film.py</code></a>
+instead reads the minimum film reported in the case log. The validation
+report explains the difference between these measurements.</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="co"># Exact-solution checks followed by the smoke test.</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="fu">bash</span> runTests.sh</span></code></pre></div></div>
+<p>The <a href="verificationCases/README.md.html" rel="noopener noreferrer">verification cases</a>
+state their comparators and tolerances. The <a href="testCases/README.md.html" rel="noopener noreferrer">smoke test</a> checks compilation and
+short-time execution.</p>
+<h2 id="source-layout">Source layout</h2>
+<div class="code-block-container"><pre><code>├── simulationCases/bretherton.c - production solver
 ├── src-local/embed-vof-tube.h - embedded-wall and VOF compatibility functions
 ├── src-local/params.h - typed runtime parameters
 ├── postProcess/ - interface extraction, film analysis and videos
 ├── verificationCases/ - exact-solution numerical checks
 ├── testCases/ - smoke test
 └── docs/Newtonian-Validation/ - LaTeX report, bibliography, figures and PDF</code></pre></div>
-                <h2 id="compile-the-scientific-report">Compile the
-                scientific report</h2>
-                <p>Requires <code>latexmk</code>, a LaTeX distribution
-                and BibTeX:</p>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> <span class="at">-C</span> docs/Newtonian-Validation</span></code></pre></div></div>
-                <p>This produces
-                <code>docs/Newtonian-Validation/main.pdf</code>. The
-                folder’s <code>README.md</code> lists its sources and
-                the optional figure-regeneration command.</p>
-                <h2 id="build-and-preview-the-code-documentation">Build
-                and preview the code documentation</h2>
-                <div class="code-block-container"><div class="code-block-container"><pre
-                class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> .github/scripts/build.sh</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> .github/scripts/deploy.sh</span></code></pre></div></div>
-                <p>The build generates the site in
-                <code>.github/docs/</code>; <code>deploy.sh</code>
-                starts a local preview. See <a
-                href=".github/Website-generator-readme.md.html">the
-                documentation workflow</a> for source discovery and
-                GitHub Pages publication.</p>
+<h2 id="compile-the-scientific-report">Compile the scientific
+report</h2>
+<p>Requires <code>latexmk</code>, a LaTeX distribution and BibTeX:</p>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="fu">make</span> <span class="at">-C</span> docs/Newtonian-Validation</span></code></pre></div></div>
+<p>This produces <code>docs/Newtonian-Validation/main.pdf</code>. The
+folder’s <code>README.md</code> lists its sources and the optional
+figure-regeneration command.</p>
+<h2 id="build-and-preview-the-code-documentation">Build and preview the
+code documentation</h2>
+<div class="code-block-container"><div class="code-block-container"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="fu">bash</span> .github/scripts/build.sh</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1" rel="noopener noreferrer"></a><span class="fu">bash</span> .github/scripts/deploy.sh</span></code></pre></div></div>
+<p>The build generates the site in <code>.github/docs/</code>;
+<code>deploy.sh</code> starts a local preview. See <a href=".github/Website-generator-readme.md.html" rel="noopener noreferrer">the documentation
+workflow</a> for source discovery and GitHub Pages publication.</p>
+
             </div>
         </main>
 
